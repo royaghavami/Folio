@@ -9,7 +9,11 @@ import { LibraryPage } from "@/pages/LibraryPage"
 import { ProjectsPage } from "@/pages/ProjectsPage"
 import { ResourceDetailPage } from "@/pages/ResourceDetailPage"
 import { ResourceNewPage } from "@/pages/ResourceNewPage"
+import { DictionaryPage } from "@/pages/DictionaryPage"
+import { NotePage } from "@/pages/NotePage"
+import { NotesPage } from "@/pages/NotesPage"
 import { SearchPage } from "@/pages/SearchPage"
+import { TermPage } from "@/pages/TermPage"
 
 export default function App() {
   return (
@@ -24,6 +28,10 @@ export default function App() {
             <Route path="collections" element={<CollectionsPage />} />
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="search" element={<SearchPage />} />
+            <Route path="notes" element={<NotesPage />} />
+            <Route path="notes/:noteId" element={<NotePage />} />
+            <Route path="dictionary" element={<DictionaryPage />} />
+            <Route path="dictionary/:entryId" element={<TermPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

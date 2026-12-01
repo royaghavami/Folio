@@ -266,20 +266,26 @@ class SearchDocument(Base):
 
 
 class Note(Base):
-    """Reserved for Phase 2. No API writes this table yet."""
-
     __tablename__ = "notes"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     note_type: Mapped[str] = mapped_column(String(40), nullable=False, default="general")
     title: Mapped[str] = mapped_column(Text, nullable=False, default="")
     body: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    pinned: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    archived: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    links: Mapped[list[NoteLink]] = relationship(back_populates="note", cascade="all, delete-orphan")
+    tag_links: Mapped[list[NoteTag]] = relationship(back_populates="note", cascade="all, delete-orphan")
 
 
 class NoteLink(Base):
     __tablename__ = "note_links"
+    __table_args__ = (
+        UniqueConstraint("note_id", "target_type", "target_id", name="uq_note_link_target"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     note_id: Mapped[str] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), index=True)
@@ -288,10 +294,20 @@ class NoteLink(Base):
     page_label: Mapped[str | None] = mapped_column(String(80))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
+    note: Mapped[Note] = relationship(back_populates="links")
+
+
+class NoteTag(Base):
+    __tablename__ = "note_tags"
+
+    note_id: Mapped[str] = mapped_column(ForeignKey("notes.id", ondelete="CASCADE"), primary_key=True)
+    tag_id: Mapped[str] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+
+    note: Mapped[Note] = relationship(back_populates="tag_links")
+    tag: Mapped[Tag] = relationship()
+
 
 class DictionaryEntry(Base):
-    """Reserved for Phase 2."""
-
     __tablename__ = "dictionary_entries"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
@@ -299,11 +315,19 @@ class DictionaryEntry(Base):
     normalized_term: Mapped[str] = mapped_column(String(300), nullable=False, unique=True)
     definition: Mapped[str] = mapped_column(Text, nullable=False, default="")
     explanation: Mapped[str | None] = mapped_column(Text)
+    examples: Mapped[str | None] = mapped_column(Text)
     category: Mapped[str | None] = mapped_column(String(80))
     familiarity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     source: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+    aliases: Mapped[list[DictionaryAlias]] = relationship(
+        back_populates="entry", cascade="all, delete-orphan"
+    )
+    tag_links: Mapped[list[DictionaryTag]] = relationship(
+        back_populates="entry", cascade="all, delete-orphan"
+    )
 
 
 class DictionaryAlias(Base):
@@ -316,6 +340,21 @@ class DictionaryAlias(Base):
     )
     alias: Mapped[str] = mapped_column(Text, nullable=False)
     normalized: Mapped[str] = mapped_column(String(300), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False, default="alias")
+
+    entry: Mapped[DictionaryEntry] = relationship(back_populates="aliases")
+
+
+class DictionaryTag(Base):
+    __tablename__ = "dictionary_tags"
+
+    entry_id: Mapped[str] = mapped_column(
+        ForeignKey("dictionary_entries.id", ondelete="CASCADE"), primary_key=True
+    )
+    tag_id: Mapped[str] = mapped_column(ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True)
+
+    entry: Mapped[DictionaryEntry] = relationship(back_populates="tag_links")
+    tag: Mapped[Tag] = relationship()
 
 
 class DictionaryRelation(Base):

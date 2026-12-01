@@ -10,6 +10,11 @@ import type {
   ResourceDetail,
   ResourcePage,
   ResourceSummary,
+  DictionaryDetail,
+  DictionarySummary,
+  NoteDetail,
+  NoteSummary,
+  ResourceKnowledge,
   SearchHit,
   TagItem,
 } from "@/types"
@@ -131,6 +136,37 @@ export const api = {
     request<void>(`/api/projects/${projectId}/resources/${resourceId}`, { method: "POST" }),
   removeProjectResource: (projectId: string, resourceId: string) =>
     request<void>(`/api/projects/${projectId}/resources/${resourceId}`, { method: "DELETE" }),
-  search: (q: string) => request<{ query: string; items: SearchHit[] }>(`/api/search?q=${encodeURIComponent(q)}`),
+  search: (q: string, type?: string) =>
+    request<{ query: string; items: SearchHit[] }>(
+      `/api/search?q=${encodeURIComponent(q)}${type && type !== "all" ? `&type=${encodeURIComponent(type)}` : ""}`,
+    ),
+  notes: (params: Record<string, string | number | boolean | undefined>) => {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== "") query.set(key, String(value))
+    }
+    return request<{ items: NoteSummary[]; total: number }>(`/api/notes?${query}`)
+  },
+  note: (id: string) => request<NoteDetail>(`/api/notes/${id}`),
+  createNote: (body: Record<string, unknown>) =>
+    request<NoteDetail>("/api/notes", { method: "POST", body: JSON.stringify(body) }),
+  updateNote: (id: string, body: Record<string, unknown>) =>
+    request<NoteDetail>(`/api/notes/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteNote: (id: string) => request<void>(`/api/notes/${id}`, { method: "DELETE" }),
+  dictionary: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== "") query.set(key, String(value))
+    }
+    return request<{ items: DictionarySummary[]; total: number }>(`/api/dictionary?${query}`)
+  },
+  dictionaryCategories: () => request<string[]>("/api/dictionary/categories"),
+  term: (id: string) => request<DictionaryDetail>(`/api/dictionary/${id}`),
+  createTerm: (body: Record<string, unknown>) =>
+    request<DictionaryDetail>("/api/dictionary", { method: "POST", body: JSON.stringify(body) }),
+  updateTerm: (id: string, body: Record<string, unknown>) =>
+    request<DictionaryDetail>(`/api/dictionary/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteTerm: (id: string) => request<void>(`/api/dictionary/${id}`, { method: "DELETE" }),
+  resourceKnowledge: (id: string) => request<ResourceKnowledge>(`/api/resources/${id}/knowledge`),
   backup: () => request<BackupInfo>("/api/maintenance/backup", { method: "POST" }),
 }

@@ -1,7 +1,8 @@
 import { Menu, Search } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Outlet, useNavigate } from "react-router"
+import { Outlet, useLocation, useNavigate } from "react-router"
 import { toast } from "sonner"
+import { QuickCapture } from "@/components/knowledge/QuickCapture"
 import { CommandPalette } from "@/components/shell/CommandPalette"
 import { SidebarNav } from "@/components/shell/Sidebar"
 import { Button } from "@/components/ui/button"
@@ -10,8 +11,11 @@ import { api } from "@/lib/api"
 
 export function AppShell() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
+  const [capture, setCapture] = useState<"note" | "term" | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
   const [offline, setOffline] = useState(false)
 
   useEffect(() => {
@@ -19,13 +23,19 @@ export function AppShell() {
   }, [])
 
   useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+
+  useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const meta = event.metaKey || event.ctrlKey
-      if (meta && event.key.toLowerCase() === "k") {
+      const target = event.target
+      const typing = target instanceof HTMLElement && (target.closest("input, textarea, [contenteditable='true']") !== null)
+      if (meta && event.key.toLowerCase() === "k" && !typing) {
         event.preventDefault()
         setPaletteOpen(true)
       }
-      if (meta && event.key.toLowerCase() === "n") {
+      if (meta && !event.shiftKey && event.key.toLowerCase() === "n" && !typing) {
         event.preventDefault()
         navigate("/library/new")
       }
@@ -57,9 +67,18 @@ export function AppShell() {
             <span className="truncate">Search papers, authors, notes…</span>
             <kbd className="ml-auto hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs tracking-wide text-muted-foreground sm:inline">Ctrl K</kbd>
           </button>
-          <Button size="sm" onClick={() => navigate("/library/new")}>
-            Add
-          </Button>
+          <div className="relative">
+            <Button size="sm" onClick={() => setAddOpen((open) => !open)} aria-expanded={addOpen}>
+              Add
+            </Button>
+            {addOpen && (
+              <div className="absolute right-0 z-30 mt-1 w-44 rounded-lg border border-border bg-popover p-1 shadow-lg">
+                <button type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={() => { setAddOpen(false); navigate("/library/new") }}>Paper</button>
+                <button type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={() => { setAddOpen(false); setCapture("note") }}>Note</button>
+                <button type="button" className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted" onClick={() => { setAddOpen(false); setCapture("term") }}>Term</button>
+              </div>
+            )}
+          </div>
         </header>
         {offline && (
           <div className="border-b border-destructive/30 bg-destructive/10 px-6 py-2 text-sm text-destructive">
@@ -76,7 +95,8 @@ export function AppShell() {
           <SidebarNav onNavigate={() => setNavOpen(false)} />
         </SheetContent>
       </Sheet>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onCapture={setCapture} />
+      <QuickCapture mode={capture} onClose={() => setCapture(null)} />
     </div>
   )
 }

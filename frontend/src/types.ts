@@ -6,6 +6,25 @@ export const READING_STATUSES = [
   { value: "archived", label: "Archived" },
 ] as const
 
+export const NOTE_TYPES = [
+  { value: "general", label: "General" },
+  { value: "research", label: "Research" },
+  { value: "summary", label: "Paper summary" },
+  { value: "reading", label: "Reading" },
+  { value: "explanation", label: "Explanation" },
+  { value: "idea", label: "Idea" },
+  { value: "question", label: "Question" },
+  { value: "meeting", label: "Meeting" },
+  { value: "observation", label: "Observation" },
+] as const
+
+export const FAMILIARITY = [
+  { value: "new", label: "New" },
+  { value: "learning", label: "Learning" },
+  { value: "familiar", label: "Familiar" },
+  { value: "mastered", label: "Mastered" },
+] as const
+
 export const RESOURCE_TYPES = [
   { value: "paper", label: "Paper" },
   { value: "journal_article", label: "Journal article" },
@@ -162,6 +181,56 @@ export interface Project {
   resource_ids: string[]
   created_at: string
   updated_at: string
+}
+
+export interface NoteLink {
+  target_type: "resource" | "dictionary_entry" | "project" | "note" | string
+  target_id: string
+  title: string
+  page_label: string | null
+}
+
+export interface NoteSummary {
+  id: string
+  title: string
+  note_type: string
+  pinned: boolean
+  archived: boolean
+  tags: TagItem[]
+  created_at: string
+  updated_at: string
+}
+
+export interface NoteDetail extends NoteSummary {
+  body: string
+  links: NoteLink[]
+  backlinks: NoteSummary[]
+}
+
+export interface DictionarySummary {
+  id: string
+  term: string
+  definition: string
+  category: string | null
+  familiarity: "new" | "learning" | "familiar" | "mastered" | string
+  created_at: string
+  updated_at: string
+}
+
+export interface DictionaryDetail extends DictionarySummary {
+  explanation: string | null
+  examples: string | null
+  source: string | null
+  aliases: { alias: string; kind: string }[]
+  tags: TagItem[]
+  related: { id: string; term: string }[]
+  resources: { resource_id: string; title: string; relation_type: string }[]
+  notes: NoteSummary[]
+}
+
+export interface ResourceKnowledge {
+  notes: NoteSummary[]
+  concepts: { id: string; term: string; relation_type: string }[]
 }
 
 export interface SearchHit {

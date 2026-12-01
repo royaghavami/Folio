@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
+import { ResourceKnowledgePanel } from "@/components/knowledge/ResourceKnowledge"
 import { StatusPicker } from "@/components/library/StatusPicker"
 import {
   AlertDialog,
@@ -247,6 +248,7 @@ export function ResourceDetailPage() {
             <Note label="Personal notes" value={notes} onChange={setNotes} reading={reading} />
             <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Autosaves</p>
           </section>
+          <ResourceKnowledgePanel resourceId={resource.id} />
           {pdf && (
             <section>
               <Heading>PDF</Heading>

@@ -365,3 +365,164 @@ class HealthOut(BaseModel):
     database: str
     storage: str
     library_roots: list[str]
+
+
+NoteType = Literal[
+    "general",
+    "research",
+    "summary",
+    "reading",
+    "explanation",
+    "idea",
+    "question",
+    "meeting",
+    "observation",
+]
+FamiliarityName = Literal["new", "learning", "familiar", "mastered"]
+ConceptRelation = Literal["introduces", "discusses"]
+
+
+class NoteLinkIn(BaseModel):
+    target_type: Literal["resource", "dictionary_entry", "project", "note"]
+    target_id: str
+    page_label: str | None = None
+
+
+class NoteLinkOut(BaseModel):
+    target_type: str
+    target_id: str
+    title: str
+    page_label: str | None = None
+
+
+class NoteIn(BaseModel):
+    title: str = Field(min_length=1, max_length=300)
+    body: str = ""
+    note_type: str = "general"
+    pinned: bool = False
+    archived: bool = False
+    tag_ids: list[str] = Field(default_factory=list)
+    links: list[NoteLinkIn] = Field(default_factory=list)
+
+
+class NoteUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    body: str | None = None
+    note_type: str | None = None
+    pinned: bool | None = None
+    archived: bool | None = None
+    tag_ids: list[str] | None = None
+    links: list[NoteLinkIn] | None = None
+
+
+class NoteSummary(BaseModel):
+    id: str
+    title: str
+    note_type: str
+    pinned: bool
+    archived: bool
+    tags: list[TagOut]
+    created_at: datetime
+    updated_at: datetime
+
+
+class NoteDetail(NoteSummary):
+    body: str
+    links: list[NoteLinkOut]
+    backlinks: list[NoteSummary]
+
+
+class NotePage(BaseModel):
+    items: list[NoteSummary]
+    total: int
+
+
+class AliasIn(BaseModel):
+    alias: str = Field(min_length=1, max_length=200)
+    kind: Literal["alias", "abbreviation"] = "alias"
+
+
+class AliasOut(BaseModel):
+    alias: str
+    kind: str
+
+
+class ResourceConceptLink(BaseModel):
+    resource_id: str
+    relation_type: ConceptRelation = "discusses"
+
+
+class ConceptResourceOut(BaseModel):
+    resource_id: str
+    title: str
+    relation_type: str
+
+
+class RelatedTermOut(BaseModel):
+    id: str
+    term: str
+
+
+class DictionaryIn(BaseModel):
+    term: str = Field(min_length=1, max_length=200)
+    definition: str = ""
+    explanation: str | None = None
+    examples: str | None = None
+    category: str | None = None
+    familiarity: int | FamiliarityName = "new"
+    source: str | None = None
+    aliases: list[AliasIn] = Field(default_factory=list)
+    tag_ids: list[str] = Field(default_factory=list)
+    related_ids: list[str] = Field(default_factory=list)
+    resources: list[ResourceConceptLink] = Field(default_factory=list)
+
+
+class DictionaryUpdate(BaseModel):
+    term: str | None = Field(default=None, min_length=1, max_length=200)
+    definition: str | None = None
+    explanation: str | None = None
+    examples: str | None = None
+    category: str | None = None
+    familiarity: int | FamiliarityName | None = None
+    source: str | None = None
+    aliases: list[AliasIn] | None = None
+    tag_ids: list[str] | None = None
+    related_ids: list[str] | None = None
+    resources: list[ResourceConceptLink] | None = None
+
+
+class DictionarySummary(BaseModel):
+    id: str
+    term: str
+    definition: str
+    category: str | None = None
+    familiarity: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class DictionaryDetail(DictionarySummary):
+    explanation: str | None = None
+    examples: str | None = None
+    source: str | None = None
+    aliases: list[AliasOut]
+    tags: list[TagOut]
+    related: list[RelatedTermOut]
+    resources: list[ConceptResourceOut]
+    notes: list[NoteSummary]
+
+
+class DictionaryPage(BaseModel):
+    items: list[DictionarySummary]
+    total: int
+
+
+class ConceptMention(BaseModel):
+    id: str
+    term: str
+    relation_type: str
+
+
+class ResourceKnowledge(BaseModel):
+    notes: list[NoteSummary]
+    concepts: list[ConceptMention]

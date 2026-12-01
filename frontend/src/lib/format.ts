@@ -57,6 +57,18 @@ export function snippetParts(snippet: string) {
   return parts.filter((part) => part.text.length > 0)
 }
 
+export function entityPath(entityType: string, entityId: string) {
+  if (entityType === "note") return `/notes/${entityId}`
+  if (entityType === "dictionary") return `/dictionary/${entityId}`
+  return `/library/${entityId}`
+}
+
+export function entityKind(entityType: string) {
+  if (entityType === "note") return "Note"
+  if (entityType === "dictionary") return "Term"
+  return "Paper"
+}
+
 export function fileSize(bytes: number | null) {
   if (bytes == null) return ""
   if (bytes < 1024) return `${bytes} B`

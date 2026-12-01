@@ -1,12 +1,12 @@
 # Folio — Project Plan
 
-## Status after Phase 1
+## Status after Phase 2
 
-Phase 1 is usable. You can add references from a DOI, URL, PDF, or local path, keep them across restarts, organize them, search them, and back up the database.
+Phase 1 remains usable. Phase 2 adds independent notes and a technical dictionary, linked to papers and to each other, and included in the same full-text index.
 
-Shipped: scaffolding, Alembic schema (including reserved notes, dictionary, and relationship tables), dark desk UI, dashboard, library CRUD, metadata preview before save, external and managed files, collections with drag-and-drop membership and manual reorder, tags, projects, FTS search, zip backup, Pytest and Vitest.
+Shipped: the Phase 1 library, plus note records (types, tags, pin, archive, Markdown editor with preview, autosave), dictionary entries (definition, explanation, examples, aliases, abbreviations, category, familiarity, related terms), explicit links among notes, papers, projects, and terms, backlinks on each side, quick capture, and search filters for papers, notes, and terms.
 
-Not shipped, and not shown as if they work: dictionary, standalone notes, knowledge graph, citation export, in-app restore, semantic search, and any language model. Deterministic “related in your library” suggestions (shared authors, keywords, tags) are included because they do not invent anything.
+Not shipped, and not shown as if they work: the knowledge graph, spaced repetition, citation export, in-app restore, semantic search, and any language model. Reading fields on a paper stay where they were. They are not notes.
 
 ## Foundation review
 
@@ -37,13 +37,26 @@ Left in place on purpose:
 
 The plan text that mentioned generated types at `frontend/src/types/api.generated.ts` was ahead of the code. The client types are handwritten in `frontend/src/types.ts`.
 
+## Phase 2 decisions
+
+Notes, terms, and papers stay separate rows. A note is not a column on a paper.
+
+- Note targets live in `note_links` (`resource`, `dictionary_entry`, `project`, `note`), unique per note and target. They are not copied into `relationships`, because a link can carry a page label and the graph phase should not see the same edge twice.
+- A paper’s concepts live in `relationships`: source `resource`, target `dictionary_entry`, relation `introduces` or `discusses`.
+- Related terms stay in `dictionary_relations`, stored in one direction and read from either side.
+- Aliases and abbreviations share `dictionary_aliases`, with a `kind` column. A normalized alias cannot match another term.
+- Tags reuse the existing `tags` table through `note_tags` and `dictionary_tags`.
+- `notes.pinned` and `notes.archived` are flags. An archived note leaves the search index and stays in the archived list.
+- Familiarity remains an integer: new 0, learning 1, familiar 2, mastered 3. The API also accepts those words. There is no review schedule yet.
+- Known note types are `general`, `research`, `summary`, `reading`, `explanation`, `idea`, `question`, `meeting`, and `observation`. Any later slug of the same shape is accepted without a migration.
+- Search stays one `search_documents` row per entity. Notes use `note`. Terms use `dictionary`. Deleting a note, term, paper, or project removes the links that pointed at it.
+- Markdown is rendered without raw HTML. Math uses KaTeX. Code uses highlight.js.
+
+Migration `c3a91e7b2f10` adds the new columns and the two tag tables. It does not rewrite existing papers.
+
 ## Next phase
 
-Phase 2 should be notes and the dictionary, not the graph.
-
-The graph table is an edge list with nothing new to connect until notes and terms exist. Building React Flow first would only redraw the library. Citation export and a model can wait for the same reason: they need stable records to point at.
-
-Notes and dictionary entries already have tables, and search is already one row per entity. Phase 2 should write `notes`, `note_links`, and `dictionary_*` through services, index them in `search_documents` the same way resources are indexed, and add two screens. Keep the reading fields on the paper. A note is a separate object that can point at several papers.
+Phase 3 should be the knowledge graph. The edges it needs are already written: paper-to-term relations, and note links that a graph view can read without becoming the source of truth. Citation export can follow. Do not add a flashcard scheduler until the dictionary has been used for a while.
 
 Folio is a local-first research desk for collecting literature, keeping reading state, organizing collections and projects, and (in later phases) linking notes, concepts, and a knowledge graph. It is a personal tool, not a hosted multi-user product.
 
@@ -68,7 +81,7 @@ The frontend never talks to SQLite. It calls a versioned REST API under `/api`. 
 ### Why this shape
 
 - **Services own transactions and rules.** Route handlers validate input, call a service, and map errors. There is no second copy of business rules in the client and no per-table repository interface that would only forward to SQLAlchemy. A repository layer can appear later if a service grows past one persistence style.
-- **Phase-2 tables exist in the first migration.** Notes, dictionary entries, and graph relationships are created up front so later phases add behavior instead of reshaping core keys. Their APIs and screens are not part of this release, and the interface does not pretend they are.
+- **Phase-2 tables exist in the first migration.** Notes, dictionary entries, and graph relationships were created up front. Notes and the dictionary now have services, routes, and screens. The graph table is still unused by the interface.
 - **Search is a document index, not a query scattered across pages.** `search_documents` holds one row per entity. SQLite FTS5 (`search_fts`) indexes `title` and `body`. Resource saves refresh that row inside the same transaction. A future semantic index can key off `entity_type` + `entity_id` without replacing FTS.
 - **Metadata is suggestive until the user saves it.** Lookup endpoints return a preview and a field-by-field source. Nothing is written until create/update. `resources.field_origins` records the current source of each field (`crossref`, `openalex`, `arxiv`, `html`, `pdf`, `manual`). A refresh proposes a diff and applies only the fields the user accepts, and never a field whose origin is `manual`.
 - **External files stay where they are.** An attachment is either `external` (absolute path, never copied) or `managed` (copied under `data/storage`). The API opens and streams files only by attachment id, and only after the resolved path is confirmed to sit inside a configured library root. There is no general-purpose path or shell endpoint.
@@ -200,9 +213,9 @@ Dictionary, notes, and the knowledge graph are absent from navigation until they
 
 Scaffolding, migrations, design system, dashboard, library CRUD, DOI/URL/PDF/path intake with review before save, external and managed files, open and relink, collections, tags, projects, drag-and-drop membership, FTS search, backup, tests.
 
-### Phase 2 — Knowledge management
+### Phase 2 — Knowledge management (this release)
 
-Dictionary and notes APIs and screens, markdown, backlinks, cross-links, term detection against the dictionary, search over notes and terms.
+Notes and dictionary APIs and screens, Markdown with preview, pin and archive, familiarity, aliases, backlinks, links among notes, papers, projects, and terms, quick capture, and search over papers, notes, and terms. Automatic term detection while typing, and spaced repetition, are not in this release.
 
 ### Phase 3 — Graph and research tools
 

@@ -61,12 +61,30 @@ def reindex_resource(session: Session, resource) -> None:  # type: ignore[no-unt
         existing.body = body
 
 
-def drop_resource_document(session: Session, resource_id: str) -> None:
+def upsert_document(session: Session, entity_type: str, entity_id: str, title: str, body: str) -> None:
     existing = session.scalar(
         select(SearchDocument).where(
-            SearchDocument.entity_type == "resource",
-            SearchDocument.entity_id == resource_id,
+            SearchDocument.entity_type == entity_type,
+            SearchDocument.entity_id == entity_id,
+        )
+    )
+    if existing is None:
+        session.add(SearchDocument(entity_type=entity_type, entity_id=entity_id, title=title, body=body))
+    else:
+        existing.title = title
+        existing.body = body
+
+
+def drop_document(session: Session, entity_type: str, entity_id: str) -> None:
+    existing = session.scalar(
+        select(SearchDocument).where(
+            SearchDocument.entity_type == entity_type,
+            SearchDocument.entity_id == entity_id,
         )
     )
     if existing is not None:
         session.delete(existing)
+
+
+def drop_resource_document(session: Session, resource_id: str) -> None:
+    drop_document(session, "resource", resource_id)

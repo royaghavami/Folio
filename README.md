@@ -1,8 +1,8 @@
 # Folio
 
-Folio is a local research desk. It keeps papers, reading status, collections, tags, and projects in a SQLite database on your machine. Metadata from Crossref, OpenAlex, arXiv, or a page is a suggestion until you save it. Files you already have can stay where they are.
+Folio is a local research desk. It keeps papers, reading status, collections, tags, projects, notes, and a technical dictionary in a SQLite database on your machine. Metadata from Crossref, OpenAlex, arXiv, or a page is a suggestion until you save it. Files you already have can stay where they are.
 
-Dictionary entries, notes as their own objects, and the knowledge graph are in the schema and waiting for a later phase. They are not in the interface yet.
+The knowledge graph is still not drawn. Notes and terms already store the links a later graph can read.
 
 ## Run it
 
@@ -27,7 +27,9 @@ The database is created on first launch at `data/folio.db`. Restarting does not 
 - Correct the fetched fields before saving. Each field remembers whether it came from you or from a provider.
 - Change reading status from the library list.
 - Put one reference in several collections by dragging, or from the reference page.
-- Search titles, abstracts, authors, and extracted PDF text.
+- Write a note in Markdown and link it to more than one paper.
+- Keep a dictionary of terms, with aliases, familiarity, and the papers and notes that use them.
+- Search titles, abstracts, notes, definitions, aliases, and extracted PDF text.
 - Back up from the dashboard, the command palette (`Ctrl` or `Cmd` + `K`), or `npm run backup`.
 
 ## Files that already live on disk

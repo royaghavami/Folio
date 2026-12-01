@@ -6,6 +6,7 @@ from app.models import Collection, CollectionResource, Project, ProjectResource,
 from app.models.tables import utcnow
 from app.schemas import CollectionIn, CollectionUpdate, MembershipChange, ProjectIn, ProjectUpdate, ReorderCollections, TagIn
 from app.services.indexing import reindex_resource
+from app.services.knowledge import detach_target
 from app.textutil import normalize_text
 
 
@@ -213,6 +214,7 @@ class OrganizationService:
                 select(ProjectResource.resource_id).where(ProjectResource.project_id == project.id)
             ).all()
         )
+        detach_target(self.session, "project", project.id)
         self.session.delete(project)
         self.session.flush()
         self._reindex_many(resource_ids)

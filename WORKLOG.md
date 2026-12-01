@@ -30,3 +30,11 @@ Left alone: library filters that the API already supports, BM25 ordering on the 
 ## 2026-12-01 — Violet Graphite
 
 The brass palette is now Violet Graphite, defined once in `frontend/src/index.css`. Body text and metadata are larger, page titles sit nearer 28px, and a reference can open a reading view with adjustable size, line height, and width. Dictionary, notes, and the graph still have no screens, so they were not restyled.
+
+## 2026-12-01 — Notes and dictionary
+
+Notes and dictionary entries are real records. A note can point at several papers, terms, projects, and other notes through `note_links`. A paper’s concepts are `relationships` rows, not a second copy of those links. Related terms stay in `dictionary_relations`. Aliases gained a `kind` so abbreviations are distinct. Tags are shared. Archived notes drop out of search. Migration `c3a91e7b2f10` only adds columns and the two tag tables.
+
+The desk has Notes and Dictionary in the sidebar, a Markdown editor with preview and autosave, a term page, backlinks, quick capture from Add, and search that opens the right kind of record. Reading fields on a paper were left in place. The graph is still not drawn.
+
+Backend tests: 21 passed. Frontend tests: 7 passed. Typecheck passed.

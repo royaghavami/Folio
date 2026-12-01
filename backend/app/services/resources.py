@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.config import Settings
@@ -19,6 +19,7 @@ from app.models import (
     Resource,
     ResourceAuthor,
     ResourceKeyword,
+    Relationship,
     ResourceTag,
     Tag,
 )
@@ -43,6 +44,7 @@ from app.services.files import (
     write_managed_bytes,
 )
 from app.services.indexing import drop_resource_document, reindex_resource
+from app.services.knowledge import detach_target
 from app.services.metadata import FIELD_LABELS, MetadataService
 from app.services.pdf_extract import extract_pdf
 from app.textutil import normalize_doi, normalize_text, safe_filename
@@ -174,6 +176,15 @@ class ResourceService:
         resource = self.get(resource_id)
         for attachment in list(resource.attachments):
             remove_managed_file(self.settings, attachment)
+        detach_target(self.session, "resource", resource.id)
+        self.session.execute(
+            delete(Relationship).where(
+                or_(
+                    and_(Relationship.source_type == "resource", Relationship.source_id == resource.id),
+                    and_(Relationship.target_type == "resource", Relationship.target_id == resource.id),
+                )
+            )
+        )
         drop_resource_document(self.session, resource.id)
         self.session.delete(resource)
         self.session.commit()
