@@ -38,7 +38,7 @@ export function ProjectsPage() {
 
   return (
     <div>
-      <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">Work</p>
+      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Work</p>
       <h1 className="mt-2 font-serif text-4xl tracking-tight">Projects</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         A project is a question you are pursuing. Resources stay in the library and can belong to several projects.

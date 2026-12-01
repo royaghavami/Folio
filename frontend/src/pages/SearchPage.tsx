@@ -35,7 +35,7 @@ export function SearchPage() {
 
   return (
     <div>
-      <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">Find</p>
+      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Find</p>
       <h1 className="mt-2 font-serif text-4xl tracking-tight">Search</h1>
       <form className="mt-6 flex gap-2" onSubmit={(event) => { event.preventDefault(); submit() }}>
         <input
@@ -51,7 +51,7 @@ export function SearchPage() {
       <ul className="mt-8">
         {hits.map((hit) => (
           <li key={hit.entity_id} className="border-b border-border/70 py-4">
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
               {hit.entity_type}{hit.resource_type ? ` · ${typeLabel(hit.resource_type)}` : ""}{hit.reading_status ? ` · ${statusLabel(hit.reading_status)}` : ""}
             </div>
             <Link to={`/library/${hit.entity_id}`} className="mt-1 block font-serif text-2xl hover:text-primary">{hit.title}</Link>

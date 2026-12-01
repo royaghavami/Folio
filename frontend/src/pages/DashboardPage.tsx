@@ -34,7 +34,7 @@ export function DashboardPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">Today</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Today</p>
           <h1 className="mt-2 font-serif text-4xl tracking-tight">The reading desk</h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
             {counts.resources} in the library · {counts.to_read} to read · {counts.reading} in progress · {counts.read} finished
@@ -52,7 +52,7 @@ export function DashboardPage() {
           style={{ width: `${progress.reading_count ? progress.mean_progress : counts.resources ? Math.round((counts.read / Math.max(counts.resources, 1)) * 100) : 0}%` }}
         />
       </div>
-      <p className="mt-2 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+      <p className="mt-2 font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
         {progress.reading_count
           ? `${progress.mean_progress}% through what you're reading now`
           : `${progress.finished} finished · ${progress.queue} waiting`}

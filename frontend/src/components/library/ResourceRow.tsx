@@ -22,7 +22,7 @@ export function ResourceRow({
           {resource.year ? ` · ${resource.year}` : ""}
           {resource.venue ? ` · ${resource.venue}` : ""}
         </p>
-        <p className="mt-1 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+        <p className="mt-1 font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
           {typeLabel(resource.type)} · added {formatWhen(resource.date_added)}
         </p>
       </div>
@@ -46,7 +46,7 @@ export function ResourceRow({
           <span className="text-xs text-muted-foreground">{statusLabel(resource.reading_status)}</span>
         )}
         {resource.reading_status === "reading" && (
-          <span className="font-mono text-[10px] text-muted-foreground">{resource.reading_progress}%</span>
+          <span className="font-mono text-xs text-muted-foreground">{resource.reading_progress}%</span>
         )}
       </div>
     </article>

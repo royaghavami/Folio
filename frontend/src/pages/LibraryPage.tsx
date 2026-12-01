@@ -63,7 +63,7 @@ export function LibraryPage() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">Library</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Library</p>
           <h1 className="mt-2 font-serif text-4xl tracking-tight">References</h1>
         </div>
         <p className="text-sm text-muted-foreground">{loading ? "Looking…" : `${total} shown`}</p>

@@ -138,7 +138,7 @@ export function CollectionsPage() {
   return (
     <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={onDragStart} onDragEnd={(event) => void onDragEnd(event)}>
       <div>
-        <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">Organize</p>
+        <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">Organize</p>
         <h1 className="mt-2 font-serif text-4xl tracking-tight">Collections</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           A reference can sit in more than one collection. Drag from the library tray to add it. Drag from the open collection onto another to move it.
@@ -256,7 +256,7 @@ function CollectionNode({
           >
             <ChevronDown className="size-4" />
           </button>
-          <span className="w-5 text-right font-mono text-[10px]">{collection.resource_ids.length}</span>
+          <span className="w-5 text-right font-mono text-xs">{collection.resource_ids.length}</span>
         </span>
       </div>
       {children.map((child) => (
@@ -274,7 +274,7 @@ function DraggableResource({ resource, fromCollectionId }: { resource: ResourceS
   return (
     <li ref={setNodeRef} className={cn("border-b border-border/70 py-2", isDragging && "opacity-40")}>
       <div className="flex items-start gap-2">
-        <button type="button" className="mt-1 cursor-grab font-mono text-[10px] text-muted-foreground" aria-label={`Drag ${resource.title}`} {...listeners} {...attributes}>
+        <button type="button" className="mt-1 cursor-grab font-mono text-xs text-muted-foreground" aria-label={`Drag ${resource.title}`} {...listeners} {...attributes}>
           ::
         </button>
         <Link to={`/library/${resource.id}`} className="text-sm hover:text-primary">{resource.title}</Link>

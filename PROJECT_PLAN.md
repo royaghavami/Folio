@@ -175,7 +175,7 @@ The user can still save. Folio does not silently merge.
 
 ### Client
 
-Persistent sidebar, command palette (`Ctrl/Cmd+K`), brass-on-charcoal theme, dense library list, resource page with immediate reading-status changes, collection tree with drag-and-drop membership, project list, and search results that name the entity type. Undo for collection membership is a toast that calls the inverse request.
+Persistent sidebar, command palette (`Ctrl/Cmd+K`), Violet Graphite theme, dense library list, resource page with immediate reading-status changes and an optional reading view, collection tree with drag-and-drop membership, project list, and search results that name the entity type. Undo for collection membership is a toast that calls the inverse request. Colors and type sizes live in `frontend/src/index.css`.
 
 Dictionary, notes, and the knowledge graph are absent from navigation until they work.
 

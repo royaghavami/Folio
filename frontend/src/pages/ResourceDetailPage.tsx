@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { StatusPicker } from "@/components/library/StatusPicker"
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { api, ApiError } from "@/lib/api"
+import { useReadingSettings } from "@/lib/reading"
 import { fileSize, formatAuthors, originLabel, typeLabel } from "@/lib/format"
 import type { Collection, Project, ReadingStatus, RefreshPreview, RelatedItem, ResourceDetail, TagItem } from "@/types"
 
@@ -35,6 +36,8 @@ export function ResourceDetailPage() {
   const [refresh, setRefresh] = useState<RefreshPreview | null>(null)
   const [related, setRelated] = useState<RelatedItem[]>([])
   const [path, setPath] = useState("")
+  const [reading, setReading] = useState(false)
+  const [readingSettings, setReadingSettings] = useReadingSettings()
   const baseline = useRef("")
 
   useEffect(() => {
@@ -142,27 +145,73 @@ export function ResourceDetailPage() {
   if (!resource) return <p className="text-sm text-muted-foreground">Opening the reference…</p>
 
   const pdf = resource.attachments.find((item) => item.kind === "pdf" && item.available)
+  const readingStyle = reading
+    ? ({
+        "--reading-size": `${readingSettings.size}px`,
+        "--reading-leading": String(readingSettings.leading),
+        "--reading-measure": `${readingSettings.measure}px`,
+      } as CSSProperties)
+    : undefined
 
   return (
-    <div>
-      <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">
+    <div className={reading ? "reading-column" : undefined} style={readingStyle}>
+      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">
         {typeLabel(resource.type)}{resource.year ? ` · ${resource.year}` : ""}{resource.venue ? ` · ${resource.venue}` : ""}
       </p>
       <h1 className="mt-2 max-w-3xl font-serif text-4xl leading-tight tracking-tight">{resource.title}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{formatAuthors(resource.authors, 8)}</p>
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <StatusPicker value={resource.reading_status} onChange={(status: ReadingStatus) => void patch({ reading_status: status })} />
+        <button
+          type="button"
+          onClick={() => setReading((current) => !current)}
+          aria-pressed={reading}
+          className="rounded-md border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/50 hover:bg-accent"
+        >
+          {reading ? "Exit reading view" : "Reading view"}
+        </button>
       </div>
+      {reading && (
+        <div className="mt-4 flex flex-wrap items-end gap-4 rounded-lg border border-border bg-card/80 px-4 py-3 text-sm">
+          <ReadingControl
+            label="Size"
+            value={readingSettings.size}
+            min={15}
+            max={22}
+            step={1}
+            display={`${readingSettings.size}px`}
+            onChange={(size) => setReadingSettings({ ...readingSettings, size })}
+          />
+          <ReadingControl
+            label="Line height"
+            value={readingSettings.leading}
+            min={1.45}
+            max={2}
+            step={0.05}
+            display={readingSettings.leading.toFixed(2)}
+            onChange={(leading) => setReadingSettings({ ...readingSettings, leading })}
+          />
+          <ReadingControl
+            label="Width"
+            value={readingSettings.measure}
+            min={640}
+            max={960}
+            step={20}
+            display={`${readingSettings.measure}px`}
+            onChange={(measure) => setReadingSettings({ ...readingSettings, measure })}
+          />
+        </div>
+      )}
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className={reading ? "mt-8 space-y-8" : "mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]"}>
         <div className="space-y-8">
           {resource.abstract && (
             <section>
               <Heading source={resource.field_origins.abstract}>Abstract</Heading>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/90">{resource.abstract}</p>
+              <p className={reading ? "reading-copy mt-3" : "prose-read mt-3"}>{resource.abstract}</p>
             </section>
           )}
-          <section className="grid gap-3 sm:grid-cols-2">
+          {!reading && <section className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">
               Progress
               <input
@@ -189,22 +238,22 @@ export function ResourceDetailPage() {
                 {[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score}</option>)}
               </select>
             </label>
-          </section>
+          </section>}
           <section className="space-y-4">
             <Heading>Reading notes</Heading>
-            <Note label="Key takeaways" value={takeaways} onChange={setTakeaways} />
-            <Note label="Questions" value={questions} onChange={setQuestions} />
-            <Note label="Findings" value={findings} onChange={setFindings} />
-            <Note label="Personal notes" value={notes} onChange={setNotes} />
-            <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Autosaves</p>
+            <Note label="Key takeaways" value={takeaways} onChange={setTakeaways} reading={reading} />
+            <Note label="Questions" value={questions} onChange={setQuestions} reading={reading} />
+            <Note label="Findings" value={findings} onChange={setFindings} reading={reading} />
+            <Note label="Personal notes" value={notes} onChange={setNotes} reading={reading} />
+            <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Autosaves</p>
           </section>
           {pdf && (
             <section>
               <Heading>PDF</Heading>
-              <iframe title={pdf.filename} src={`/api/attachments/${pdf.id}/file`} className="mt-3 h-[32rem] w-full rounded-md border border-border bg-black" />
+              <iframe title={pdf.filename} src={`/api/attachments/${pdf.id}/file`} className="mt-3 h-[32rem] w-full rounded-lg border border-border bg-card" />
             </section>
           )}
-          {related.length > 0 && (
+          {!reading && related.length > 0 && (
             <section>
               <Heading>Related in your library</Heading>
               <ul className="mt-2 space-y-2">
@@ -219,16 +268,16 @@ export function ResourceDetailPage() {
           )}
         </div>
 
-        <aside className="space-y-6 text-sm">
+        {!reading && <aside className="space-y-6 text-sm">
           <Meta label="DOI" value={resource.doi} source={resource.field_origins.doi} href={resource.doi ? `https://doi.org/${resource.doi}` : null} />
           <Meta label="URL" value={resource.url} source={resource.field_origins.url} href={resource.url} />
           <Meta label="Publisher" value={resource.publisher} source={resource.field_origins.publisher} />
           <div>
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Keywords</div>
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Keywords</div>
             <p className="mt-1">{resource.keywords.join(", ") || "None yet"}</p>
           </div>
           <div>
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Tags</div>
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Tags</div>
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.map((tag) => {
                 const on = resource.tags.some((item) => item.id === tag.id)
@@ -242,7 +291,7 @@ export function ResourceDetailPage() {
             <TagEntry onCreate={(name) => void addTag(name)} />
           </div>
           <div>
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Collections</div>
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Collections</div>
             <ul className="mt-2 space-y-1">
               {collections.map((collection) => (
                 <li key={collection.id}>
@@ -256,7 +305,7 @@ export function ResourceDetailPage() {
             </ul>
           </div>
           <div>
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Projects</div>
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Projects</div>
             <ul className="mt-2 space-y-1">
               {projects.map((project) => (
                 <li key={project.id}>
@@ -269,7 +318,7 @@ export function ResourceDetailPage() {
             </ul>
           </div>
           <div>
-            <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Files</div>
+            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Files</div>
             <ul className="mt-2 space-y-3">
               {resource.attachments.map((file) => (
                 <li key={file.id} className="border-t border-border pt-2">
@@ -324,7 +373,7 @@ export function ResourceDetailPage() {
             </Button>
             <Button variant="ghost" className="text-destructive" onClick={() => setConfirmDelete(true)}>Delete reference</Button>
           </div>
-        </aside>
+        </aside>}
       </div>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
@@ -343,8 +392,8 @@ export function ResourceDetailPage() {
       </AlertDialog>
 
       {refresh && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 p-4 sm:items-center">
-          <div className="max-h-[80vh] w-full max-w-lg overflow-auto rounded-lg border border-border bg-popover p-5">
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-background/75 p-4 backdrop-blur-sm sm:items-center">
+          <div className="max-h-[80vh] w-full max-w-lg overflow-auto rounded-lg border border-border bg-popover p-5 shadow-2xl shadow-black/30">
             <h2 className="font-serif text-2xl">Metadata proposal</h2>
             <p className="mt-1 text-xs text-muted-foreground">{refresh.providers.join(", ") || "No provider"} · fields you edited stay put</p>
             <ul className="mt-4 space-y-3">
@@ -353,7 +402,7 @@ export function ResourceDetailPage() {
                 <li key={diff.field} className="text-sm">
                   <div className="flex justify-between gap-3">
                     <span>{diff.label}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground uppercase">{diff.locked ? "Locked, you edited it" : originLabel(diff.source)}</span>
+                    <span className="font-mono text-xs text-muted-foreground uppercase">{diff.locked ? "Locked, you edited it" : originLabel(diff.source)}</span>
                   </div>
                   <p className="text-muted-foreground line-through">{diff.current || "Empty"}</p>
                   <p>{diff.proposed}</p>
@@ -380,16 +429,68 @@ function Heading({ children, source }: { children: string; source?: string }) {
   return (
     <div className="flex items-baseline justify-between">
       <h2 className="font-serif text-2xl">{children}</h2>
-      {source && <span className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{originLabel(source)}</span>}
+      {source && <span className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">{originLabel(source)}</span>}
     </div>
   )
 }
 
-function Note({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function Note({
+  label,
+  value,
+  onChange,
+  reading,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  reading?: boolean
+}) {
   return (
     <label className="block text-sm">
       {label}
-      <Textarea className="mt-1" rows={4} value={value} onChange={(event) => onChange(event.target.value)} />
+      <Textarea
+        className={reading ? "reading-copy mt-1 min-h-32" : "mt-1"}
+        rows={reading ? 6 : 4}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  )
+}
+
+function ReadingControl({
+  label,
+  value,
+  min,
+  max,
+  step,
+  display,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  display: string
+  onChange: (value: number) => void
+}) {
+  return (
+    <label className="min-w-36 flex-1 text-sm">
+      <span className="flex items-baseline justify-between gap-3">
+        <span>{label}</span>
+        <span className="font-mono text-xs text-muted-foreground">{display}</span>
+      </span>
+      <input
+        type="range"
+        className="mt-2 w-full accent-[var(--primary)]"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-valuetext={display}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
     </label>
   )
 }
@@ -397,7 +498,7 @@ function Note({ label, value, onChange }: { label: string; value: string; onChan
 function Meta({ label, value, source, href }: { label: string; value: string | null; source?: string; href?: string | null }) {
   return (
     <div>
-      <div className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{label}{source ? ` · ${originLabel(source)}` : ""}</div>
+      <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">{label}{source ? ` · ${originLabel(source)}` : ""}</div>
       {href && value ? <a className="mt-1 block truncate text-primary" href={href} target="_blank" rel="noreferrer">{value}</a> : <p className="mt-1 break-words">{value || "—"}</p>}
     </div>
   )

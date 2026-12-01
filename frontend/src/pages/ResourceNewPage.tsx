@@ -127,7 +127,7 @@ export function ResourceNewPage() {
 
   return (
     <div>
-      <p className="font-mono text-[10px] tracking-[0.22em] text-primary uppercase">New reference</p>
+      <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">New reference</p>
       <h1 className="mt-2 font-serif text-4xl tracking-tight">Add to the library</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         Fetched fields stay labeled with their source. Edit anything before it is saved. Nothing is written until you confirm.
@@ -292,7 +292,7 @@ function Field({ label, source, hint, children }: { label: string; source?: stri
     <label className="block space-y-1.5 text-sm">
       <span className="flex items-baseline justify-between gap-3">
         <span>{label}</span>
-        <span className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+        <span className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
           {hint ?? (source ? originLabel(source) : "")}
         </span>
       </span>

@@ -51,11 +51,11 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-card/40 px-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground md:max-w-xl"
+            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card/80 px-3 text-left text-sm text-muted-foreground shadow-[inset_0_1px_0_0_color-mix(in_srgb,white_6%,transparent)] transition-colors duration-150 hover:border-primary/50 hover:text-foreground md:max-w-xl"
           >
             <Search className="size-4 shrink-0" />
             <span className="truncate">Search papers, authors, notes…</span>
-            <kbd className="ml-auto hidden font-mono text-[10px] tracking-wide text-muted-foreground sm:inline">Ctrl K</kbd>
+            <kbd className="ml-auto hidden rounded border border-border bg-background px-1.5 py-0.5 font-mono text-xs tracking-wide text-muted-foreground sm:inline">Ctrl K</kbd>
           </button>
           <Button size="sm" onClick={() => navigate("/library/new")}>
             Add

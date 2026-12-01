@@ -26,3 +26,7 @@ Those writes now reindex the affected papers in the same transaction. Import tok
 No schema migration. The library database was not rewritten.
 
 Left alone: library filters that the API already supports, BM25 ordering on the library list, orphan authors, the reading-note columns, and manual restore. The next phase should be notes and the dictionary. The graph has no new objects to connect until those exist.
+
+## 2026-12-01 — Violet Graphite
+
+The brass palette is now Violet Graphite, defined once in `frontend/src/index.css`. Body text and metadata are larger, page titles sit nearer 28px, and a reference can open a reading view with adjustable size, line height, and width. Dictionary, notes, and the graph still have no screens, so they were not restyled.
