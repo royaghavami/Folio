@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { Link } from "react-router"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -92,7 +93,7 @@ function ProjectBlock({
       <ul className="mt-3 space-y-1">
         {members.map((resource) => (
           <li key={resource.id} className="flex items-center justify-between gap-3 text-sm">
-            <a href={`/library/${resource.id}`} className="hover:text-primary">{resource.title}</a>
+            <Link to={`/library/${resource.id}`} className="hover:text-primary">{resource.title}</Link>
             <button type="button" className="text-xs text-muted-foreground" onClick={() => void api.removeProjectResource(project.id, resource.id).then(onChange)}>Remove</button>
           </li>
         ))}

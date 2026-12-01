@@ -8,6 +8,43 @@ Shipped: scaffolding, Alembic schema (including reserved notes, dictionary, and 
 
 Not shipped, and not shown as if they work: dictionary, standalone notes, knowledge graph, citation export, in-app restore, semantic search, and any language model. Deterministic “related in your library” suggestions (shared authors, keywords, tags) are included because they do not invent anything.
 
+## Foundation review
+
+Reviewed before Phase 2. The service layer, SQLite schema, and allowlisted file access are sound enough to build on. No migration was required, and existing library data is unchanged.
+
+Fixed, because they would corrupt search or fail ordinary edits:
+
+- Deleting a tag that was still on a paper raised an internal error. The tag relationship now deletes its links, and the papers are reindexed in the same transaction.
+- Renaming or deleting a collection or project left the old name in the full-text index, including papers that lived only in a nested collection. Those writes reindex the affected papers.
+- An import token in a create request was joined onto the incoming folder as a path. Tokens must now be UUIDs, and the resolved folder must stay inside `data/incoming`.
+- Built frontend files, once `frontend/dist` exists, are served only when the resolved path stays inside that directory.
+- Uploads are rejected after `max_upload_bytes` plus one byte, instead of reading an unbounded body and then checking.
+- A failed request rolls the database session back before the session is closed.
+- The API client no longer throws a JSON parse error when a response is not JSON.
+- Project titles navigate inside the app. A page error boundary keeps a crash from blanking the window.
+
+Left in place on purpose:
+
+- The library list does not yet expose the tag, collection, and project filters the API already accepts. Library search orders by date added, while the search page orders by BM25.
+- Duplicate DOIs are allowed. The warning is the control, not a unique index.
+- Authors with no remaining papers are kept, so a later paper can reuse the same author row.
+- Reading notes still live in columns on `resources`. That is the Phase 1 shape. Phase 2 should add note records and leave those columns as the quick reading fields.
+- `GET /resources/{id}/related` and the attachment routes return the right JSON but are not all declared with response models. Do not invent a second client for them.
+- PDF text in the index is capped. The full extraction stays in `attachment_texts`.
+- There is no background job queue. Metadata fetches happen inside the request.
+- Frontend tests cover formatting, the status control, and the command palette. Page flows are covered by the API tests and by using the desk.
+- Restore is still a manual file replacement.
+
+The plan text that mentioned generated types at `frontend/src/types/api.generated.ts` was ahead of the code. The client types are handwritten in `frontend/src/types.ts`.
+
+## Next phase
+
+Phase 2 should be notes and the dictionary, not the graph.
+
+The graph table is an edge list with nothing new to connect until notes and terms exist. Building React Flow first would only redraw the library. Citation export and a model can wait for the same reason: they need stable records to point at.
+
+Notes and dictionary entries already have tables, and search is already one row per entity. Phase 2 should write `notes`, `note_links`, and `dictionary_*` through services, index them in `search_documents` the same way resources are indexed, and add two screens. Keep the reading fields on the paper. A note is a separate object that can point at several papers.
+
 Folio is a local-first research desk for collecting literature, keeping reading state, organizing collections and projects, and (in later phases) linking notes, concepts, and a knowledge graph. It is a personal tool, not a hosted multi-user product.
 
 The first milestone is a usable vertical slice: a polished dark interface, a real SQLite database, and a library you can fill from a DOI, a URL, a PDF upload, or a path to a file already on disk.
@@ -26,7 +63,7 @@ README.md
 .env.example
 ```
 
-The frontend never talks to SQLite. It calls a versioned REST API under `/api`. OpenAPI is the contract. The client keeps generated TypeScript types in `frontend/src/types/api.generated.ts` and a thin hand-written wrapper in `frontend/src/lib/api.ts`.
+The frontend never talks to SQLite. It calls a versioned REST API under `/api`. OpenAPI is the contract. The client keeps handwritten types in `frontend/src/types.ts` and a thin wrapper in `frontend/src/lib/api.ts`.
 
 ### Why this shape
 
@@ -102,8 +139,8 @@ Resource types: `paper`, `book`, `book_chapter`, `journal_article`, `conference_
 | POST | `/api/resources/{id}/touch` | Mark accessed |
 | POST | `/api/resources/{id}/metadata/preview` | Propose refreshed metadata |
 | POST | `/api/resources/{id}/metadata/apply` | Apply accepted fields |
-| POST/DELETE | `/api/resources/{id}/tags` | Assign or remove tags |
-| GET/POST | `/api/attachments` | Register an external path or upload a managed file |
+| POST | `/api/resources/{id}/attachments` | Upload a managed file |
+| POST | `/api/attachments/register` | Register an external path |
 | GET | `/api/attachments/{id}/file` | Stream a registered file |
 | POST | `/api/attachments/{id}/open` | Open it with the OS file handler |
 | POST | `/api/attachments/{id}/relink` | Point an external file at a new path |
@@ -111,11 +148,13 @@ Resource types: `paper`, `book`, `book_chapter`, `journal_article`, `conference_
 | GET/POST | `/api/collections` | List tree and create |
 | PATCH/DELETE | `/api/collections/{id}` | Rename, reparent, delete |
 | POST | `/api/collections/reorder` | Persist sibling order |
-| POST/DELETE | `/api/collections/{id}/resources/{resource_id}` | Membership |
-| GET/POST | `/api/tags` | List and create |
+| POST | `/api/collections/membership` | Add or move a resource between collections |
+| DELETE | `/api/collections/{id}/resources/{resource_id}` | Remove a membership |
+| GET/POST | `/api/tags` | List and create. Assign tags with `tag_ids` on the resource update |
+| DELETE | `/api/tags/{id}` | Delete a tag and its links |
 | GET/POST/PATCH/DELETE | `/api/projects` | Project CRUD |
 | POST/DELETE | `/api/projects/{id}/resources/{resource_id}` | Membership |
-| GET | `/api/search` | FTS query with type filter and sort |
+| GET | `/api/search` | FTS query with an optional entity-type filter |
 | POST | `/api/maintenance/backup` | Consistent SQLite backup plus managed files, as a zip |
 
 Deletes of resources, collections, projects, and tags ask for confirmation in the UI. Deleting a collection does not delete its resources. Deleting a resource deletes memberships and managed attachments for that resource only.

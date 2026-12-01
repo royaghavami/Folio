@@ -38,7 +38,7 @@ from app.serialize import attachment_out, collection_out, detail, project_out, s
 from app.services.backup import backup_file, create_backup, list_backups
 from app.services.dashboard import build_dashboard
 from app.services.duplicates import find_duplicates
-from app.services.files import open_with_os, pick_file_dialog
+from app.services.files import open_with_os, pick_file_dialog, read_capped
 from app.services.metadata import MetadataService
 from app.services.organizing import OrganizationService
 from app.services.resources import ResourceService
@@ -55,6 +55,9 @@ def get_db(request: Request):
     session = request.app.state.session_factory()
     try:
         yield session
+    except Exception:
+        session.rollback()
+        raise
     finally:
         session.close()
 
@@ -111,7 +114,7 @@ def inspect_pdf(
     file: UploadFile = File(...),
     service: MetadataService = Depends(metadata),
 ) -> MetadataPreview:
-    payload = file.file.read()
+    payload = read_capped(file.file, service.settings.max_upload_bytes)
     return service.inspect_pdf_bytes(file.filename or "document.pdf", payload)
 
 
@@ -216,7 +219,7 @@ def upload_attachment(
     attachment = service.add_upload(
         resource_id,
         file.filename or "file",
-        file.file.read(),
+        read_capped(file.file, service.settings.max_upload_bytes),
         file.content_type,
     )
     return attachment_out(attachment, service.settings).model_dump(mode="json")

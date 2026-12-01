@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import os
 import platform
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -12,6 +13,7 @@ from app.errors import AppError
 from app.textutil import safe_filename
 
 MAX_STORED_TEXT = 500_000
+_IMPORT_TOKEN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
 def sha256_file(path: Path) -> str:
@@ -158,8 +160,31 @@ def pick_file_dialog() -> str | None:
     return chosen or None
 
 
+def read_capped(handle, limit: int) -> bytes:
+    """Read at most `limit` bytes, then one extra byte so an oversized body can be rejected."""
+    payload = handle.read(limit + 1)
+    if payload is None:
+        payload = b""
+    if len(payload) > limit:
+        raise AppError("That file is larger than the 80 MB limit.", status_code=413, code="file_too_large")
+    return payload
+
+
+def contained_file(root: Path, relative: str) -> Path | None:
+    """Return a file inside root, or None when the path escapes or is not a file."""
+    if not relative or relative.startswith(("/", "\\")) or ".." in Path(relative).parts:
+        return None
+    root_resolved = root.resolve()
+    candidate = (root / relative).resolve()
+    if candidate != root_resolved and root_resolved not in candidate.parents:
+        return None
+    if not candidate.is_file():
+        return None
+    return candidate
+
+
 def save_incoming(settings: Settings, token: str, filename: str, payload: bytes) -> Path:
-    folder = settings.incoming_dir / token
+    folder = _incoming_folder(settings, token)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / safe_filename(filename)
     path.write_bytes(payload)
@@ -167,7 +192,7 @@ def save_incoming(settings: Settings, token: str, filename: str, payload: bytes)
 
 
 def incoming_file(settings: Settings, token: str) -> Path:
-    folder = settings.incoming_dir / token
+    folder = _incoming_folder(settings, token)
     if not folder.is_dir():
         raise AppError("That import expired. Drop the file again.", status_code=404, code="token_expired")
     files = [path for path in folder.iterdir() if path.is_file()]
@@ -176,8 +201,21 @@ def incoming_file(settings: Settings, token: str) -> Path:
     return files[0]
 
 
+def _incoming_folder(settings: Settings, token: str) -> Path:
+    if not _IMPORT_TOKEN.fullmatch(token or ""):
+        raise AppError("That import expired. Drop the file again.", status_code=404, code="token_expired")
+    root = settings.incoming_dir.resolve()
+    folder = (settings.incoming_dir / token).resolve()
+    if folder != root and root not in folder.parents:
+        raise AppError("That import expired. Drop the file again.", status_code=404, code="token_expired")
+    return folder
+
+
 def discard_incoming(settings: Settings, token: str) -> None:
-    folder = settings.incoming_dir / token
+    try:
+        folder = _incoming_folder(settings, token)
+    except AppError:
+        return
     if folder.is_dir():
         shutil.rmtree(folder, ignore_errors=True)
 

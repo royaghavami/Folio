@@ -33,7 +33,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { ...init, headers })
   if (response.status === 204) return undefined as T
   const text = await response.text()
-  const payload = text ? JSON.parse(text) : null
+  let payload: { error?: { message?: string; code?: string } } | null = null
+  if (text) {
+    try {
+      payload = JSON.parse(text) as { error?: { message?: string; code?: string } }
+    } catch {
+      throw new ApiError(response.status, "invalid_response", "The API returned a response that was not JSON.")
+    }
+  }
   if (!response.ok) {
     const message = payload?.error?.message ?? response.statusText
     const code = payload?.error?.code ?? "error"

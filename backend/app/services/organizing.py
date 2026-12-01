@@ -44,8 +44,10 @@ class OrganizationService:
     def update_collection(self, collection_id: str, payload: CollectionUpdate) -> Collection:
         collection = self._require_collection(collection_id)
         data = payload.model_dump(exclude_unset=True)
+        renamed = False
         if "name" in data and data["name"] is not None:
             collection.name = data["name"].strip()
+            renamed = True
         if "description" in data:
             collection.description = _blank(data["description"])
         if "parent_id" in data:
@@ -57,13 +59,19 @@ class OrganizationService:
                 self._assert_no_cycle(collection.id, new_parent)
             collection.parent_id = new_parent
         collection.updated_at = utcnow()
+        resource_ids = self._tree_resource_ids(collection.id) if renamed else []
+        self.session.flush()
+        self._reindex_many(resource_ids)
         self.session.commit()
         self.session.refresh(collection)
         return collection
 
     def delete_collection(self, collection_id: str) -> None:
-        collection = self._require_collection(collection_id)
-        self.session.delete(collection)
+        self._require_collection(collection_id)
+        resource_ids = self._tree_resource_ids(collection_id)
+        self.session.delete(self._require_collection(collection_id))
+        self.session.flush()
+        self._reindex_many(resource_ids)
         self.session.commit()
 
     def reorder(self, payload: ReorderCollections) -> None:
@@ -147,7 +155,12 @@ class OrganizationService:
         tag = self.session.get(Tag, tag_id)
         if tag is None:
             raise AppError("That tag does not exist.", status_code=404, code="not_found")
+        resource_ids = list(
+            self.session.scalars(select(ResourceTag.resource_id).where(ResourceTag.tag_id == tag_id)).all()
+        )
         self.session.delete(tag)
+        self.session.flush()
+        self._reindex_many(resource_ids)
         self.session.commit()
 
     def list_projects(self) -> list[Project]:
@@ -171,20 +184,38 @@ class OrganizationService:
     def update_project(self, project_id: str, payload: ProjectUpdate) -> Project:
         project = self._require_project(project_id)
         data = payload.model_dump(exclude_unset=True)
+        renamed = False
         if "name" in data and data["name"] is not None:
             project.name = data["name"].strip()
+            renamed = True
         if "description" in data:
             project.description = _blank(data["description"])
         if "status" in data and data["status"] is not None:
             project.status = data["status"]
         project.updated_at = utcnow()
+        resource_ids = []
+        if renamed:
+            resource_ids = list(
+                self.session.scalars(
+                    select(ProjectResource.resource_id).where(ProjectResource.project_id == project.id)
+                ).all()
+            )
+        self.session.flush()
+        self._reindex_many(resource_ids)
         self.session.commit()
         self.session.refresh(project)
         return project
 
     def delete_project(self, project_id: str) -> None:
         project = self._require_project(project_id)
+        resource_ids = list(
+            self.session.scalars(
+                select(ProjectResource.resource_id).where(ProjectResource.project_id == project.id)
+            ).all()
+        )
         self.session.delete(project)
+        self.session.flush()
+        self._reindex_many(resource_ids)
         self.session.commit()
 
     def add_project_resource(self, project_id: str, resource_id: str) -> None:
@@ -204,6 +235,21 @@ class OrganizationService:
             self.session.flush()
             self._reindex(resource_id)
             self.session.commit()
+
+    def _tree_resource_ids(self, collection_id: str) -> list[str]:
+        ids = list(
+            self.session.scalars(
+                select(CollectionResource.resource_id).where(CollectionResource.collection_id == collection_id)
+            ).all()
+        )
+        child_ids = self.session.scalars(select(Collection.id).where(Collection.parent_id == collection_id)).all()
+        for child_id in child_ids:
+            ids.extend(self._tree_resource_ids(child_id))
+        return ids
+
+    def _reindex_many(self, resource_ids: list[str]) -> None:
+        for resource_id in dict.fromkeys(resource_ids):
+            self._reindex(resource_id)
 
     def _reindex(self, resource_id: str) -> None:
         resource = self.session.get(Resource, resource_id)

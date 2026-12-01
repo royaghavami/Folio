@@ -14,7 +14,7 @@ from app.db.session import make_engine, make_session_factory
 from app.errors import AppError
 from app.logging_config import configure_logging
 from app.migrate import upgrade_database
-from app.services.files import sweep_incoming
+from app.services.files import contained_file, sweep_incoming
 
 logger = logging.getLogger(__name__)
 DIST = REPO_ROOT / "frontend" / "dist"
@@ -85,8 +85,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def spa(full_path: str) -> FileResponse:
-            candidate = DIST / full_path
-            if full_path and candidate.is_file():
+            candidate = contained_file(DIST, full_path)
+            if candidate is not None:
                 return FileResponse(candidate)
             return FileResponse(DIST / "index.html")
 

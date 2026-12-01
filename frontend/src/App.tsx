@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router"
+import { Component, type ReactNode } from "react"
+import { BrowserRouter, Link, Route, Routes } from "react-router"
 import { AppShell } from "@/components/shell/AppShell"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
@@ -15,7 +16,7 @@ export default function App() {
     <TooltipProvider>
       <BrowserRouter>
         <Routes>
-          <Route element={<AppShell />}>
+          <Route element={<PageBoundary><AppShell /></PageBoundary>}>
             <Route index element={<DashboardPage />} />
             <Route path="library" element={<LibraryPage />} />
             <Route path="library/new" element={<ResourceNewPage />} />
@@ -29,4 +30,29 @@ export default function App() {
       <Toaster />
     </TooltipProvider>
   )
+}
+
+class PageBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="mx-auto max-w-lg px-6 py-16">
+          <h1 className="font-serif text-3xl">This page hit a problem</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            The rest of the library is still on disk. Reload this view and try again.
+          </p>
+          <Link to="/" className="mt-6 inline-block text-sm text-primary" onClick={() => this.setState({ failed: false })}>
+            Back to the desk
+          </Link>
+        </div>
+      )
+    }
+    return this.props.children
+  }
 }

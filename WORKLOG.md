@@ -16,3 +16,13 @@ Decisions recorded in `PROJECT_PLAN.md` and carried into the code:
 Phase 1 is implemented: dashboard, library, DOI/URL/PDF/path intake, reading status, collections with drag-and-drop membership, tags, projects, FTS search, and zip backups. Twelve backend tests and five frontend tests cover the acceptance paths that do not need a browser.
 
 Not built, on purpose: dictionary UI, note objects, knowledge graph, citation export, in-app restore, and any model-backed summary.
+
+## 2026-12-01 — foundation review
+
+The existing 12 backend tests and 6 frontend tests passed before any change. A separate probe found that deleting a tag still attached to a paper crashed inside SQLAlchemy, because the tag relationship tried to null a primary-key column. Collection and project renames and deletes also left stale names in the search index.
+
+Those writes now reindex the affected papers in the same transaction. Import tokens must be UUIDs under `data/incoming`. Static files cannot be served from outside `frontend/dist`. Uploads stop at the size limit. The client treats a non-JSON error as an API error, project links stay inside the router, and a page boundary replaces a blank crash screen.
+
+No schema migration. The library database was not rewritten.
+
+Left alone: library filters that the API already supports, BM25 ordering on the library list, orphan authors, the reading-note columns, and manual restore. The next phase should be notes and the dictionary. The graph has no new objects to connect until those exist.

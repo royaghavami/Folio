@@ -192,7 +192,10 @@ class Tag(Base):
     color: Mapped[str | None] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
-    resource_links: Mapped[list[ResourceTag]] = relationship(back_populates="tag")
+    resource_links: Mapped[list[ResourceTag]] = relationship(
+        back_populates="tag",
+        cascade="all, delete-orphan",
+    )
 
 
 class ResourceTag(Base):
