@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { edgeEmphasis, emphasisFor, placeNodes, relationsFor } from "@/lib/graph"
+import { edgeEmphasis, emphasisFor, frameCamera, nodeRadius, placeNodes, placeNodes3d, relationsFor } from "@/lib/graph"
 import type { GraphEdge, GraphNode } from "@/types"
 
 const paper = (id: string, title: string): GraphNode => ({
@@ -33,6 +33,10 @@ const edge = (id: string, source: string, target: string): GraphEdge => ({
   editable: true,
 })
 
+function distance(left: { x: number; y: number; z: number }, right: { x: number; y: number; z: number }) {
+  return Math.hypot(left.x - right.x, left.y - right.y, left.z - right.z)
+}
+
 describe("graph interaction", () => {
   it("keeps a dragged node in place when the graph is laid out again", () => {
     const nodes = [paper("a", "One"), paper("b", "Two")]
@@ -50,6 +54,24 @@ describe("graph interaction", () => {
     expect(emphasisFor("resource:c", edges, "resource:a", null)).toBe("dim")
     expect(edgeEmphasis(edges[0], null, "rel/1")).toBe("selected")
     expect(edgeEmphasis(edge("rel/2", "resource:c", "resource:d"), null, "rel/1")).toBe("dim")
+  })
+
+  it("settles a 3d layout once and keeps a moved node where it was left", () => {
+    const nodes = [paper("a", "One"), paper("b", "Two"), paper("c", "Three")]
+    const edges = [edge("rel/1", "resource:a", "resource:b")]
+    const first = placeNodes3d(nodes, edges)
+    const again = placeNodes3d(nodes, edges)
+    expect(again).toEqual(first)
+    const pair = distance(first["resource:a"], first["resource:b"])
+    expect(pair).toBeGreaterThan(1.2)
+    expect(pair).toBeLessThan(12)
+    const moved = { ...first, "resource:a": { x: 4, y: 1, z: -2 } }
+    const kept = placeNodes3d(nodes, edges, moved)
+    expect(kept["resource:a"]).toEqual({ x: 4, y: 1, z: -2 })
+    expect(nodeRadius(34)).toBeLessThan(nodeRadius(52))
+    expect(nodeRadius(52)).toBeLessThan(nodeRadius(78))
+    const frame = frameCamera(Object.values(first))
+    expect(frame.position.z).toBeGreaterThan(frame.target.z)
   })
 
   it("offers relationship types that match the selected record", () => {

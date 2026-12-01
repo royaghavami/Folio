@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { GraphCanvas } from "@/components/graph/GraphCanvas"
 import { GraphPanel } from "@/components/graph/GraphPanel"
+import { GraphScene } from "@/components/graph/GraphScene"
 import { api, ApiError } from "@/lib/api"
-import { placeNodes } from "@/lib/graph"
+import { placeNodes, placeNodes3d, type Point3 } from "@/lib/graph"
 import type { Collection, GraphData, Project, TagItem } from "@/types"
 
 const nodeChoices = [
@@ -20,6 +21,9 @@ export function GraphPage() {
   const [params, setParams] = useSearchParams()
   const [data, setData] = useState<GraphData>({ nodes: [], edges: [], truncated: false })
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
+  const [positions3d, setPositions3d] = useState<Record<string, Point3>>({})
+  const [view, setView] = useState<"3d" | "2d">("3d")
+  const [flyToken, setFlyToken] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState(params.get("q") ?? "")
@@ -69,12 +73,30 @@ export function GraphPage() {
       if (cancelled) return
       setData(graph)
       setPositions((current) => placeNodes(graph.nodes, graph.edges, current))
+      setPositions3d((current) => ({ ...current, ...placeNodes3d(graph.nodes, graph.edges, current) }))
       setError(null)
     }).catch((reason: unknown) => {
       if (!cancelled) setError(reason instanceof ApiError ? reason.message : "The graph could not be loaded.")
     }).finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [nodeTypes, relationTypes, collectionId, projectId, tagId, yearFrom, yearTo, focusType, focusId, depth, query])
+
+  const searchKey = useRef("")
+  useEffect(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) {
+      searchKey.current = ""
+      return
+    }
+    const key = `${needle}|${data.nodes.map((item) => item.id).join(",")}`
+    if (searchKey.current === key) return
+    const match = data.nodes.find((item) => item.title.toLowerCase().includes(needle))
+    if (!match) return
+    searchKey.current = key
+    setSelectedNode(match.id)
+    setSelectedEdge(null)
+    setFlyToken((current) => current + 1)
+  }, [data, query])
 
   const node = data.nodes.find((item) => item.id === selectedNode) ?? null
   const edge = data.edges.find((item) => item.id === selectedEdge) ?? null
@@ -117,6 +139,7 @@ export function GraphPage() {
       const graph = await api.graph(graphParams())
       setData(graph)
       setPositions((current) => placeNodes(graph.nodes, graph.edges, current))
+      setPositions3d((current) => ({ ...current, ...placeNodes3d(graph.nodes, graph.edges, current) }))
     } catch (reason) {
       toast.error(reason instanceof ApiError ? reason.message : "The relationship was not saved.")
     }
@@ -174,8 +197,10 @@ export function GraphPage() {
           <FilterChip key={value} on={relationTypes.includes(value)} label={value} onClick={() => setRelationTypes(toggle(relationTypes, value))} />
         ))}
         {active && <button type="button" className="text-sm text-[#b4c2ee]" onClick={clearFilters}>Clear filters</button>}
+        <button type="button" className={view === "3d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("3d")}>Spatial</button>
+        <button type="button" className={view === "2d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("2d")}>Flat</button>
         <p className="basis-full text-xs leading-relaxed text-muted-foreground">
-          Paper size is citation count on a log scale. A missing count uses the middle size, not zero. Opacity is publication recency; a missing year stays neutral. Circles are papers, rounded rectangles notes, diamonds terms, squares projects.
+          Paper size is citation count on a log scale. A missing count uses the middle size, not zero. Opacity is publication recency; a missing year stays neutral. Papers are spheres, notes are slabs, terms are diamonds, and projects are cubes. The flat view uses the same shapes in two dimensions.
         </p>
       </div>
       {error && <p className="px-4 py-2 text-sm text-destructive">{error}</p>}
@@ -183,16 +208,37 @@ export function GraphPage() {
       {data.truncated && <p className="px-4 py-1 text-xs text-muted-foreground">Showing the first 500 records. Focus a node to narrow it.</p>}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="min-h-80 min-w-0 flex-1">
-          <GraphCanvas
-            nodes={data.nodes}
-            edges={data.edges}
-            positions={positions}
-            selectedNode={selectedNode}
-            selectedEdge={selectedEdge}
-            onSelectNode={setSelectedNode}
-            onSelectEdge={setSelectedEdge}
-            onMove={(id, position) => setPositions((current) => ({ ...current, [id]: position }))}
-          />
+          {view === "3d" ? (
+            <GraphScene
+              nodes={data.nodes}
+              edges={data.edges}
+              positions={positions3d}
+              selectedNode={selectedNode}
+              selectedEdge={selectedEdge}
+              flyToken={flyToken}
+              onSelectNode={(id) => {
+                setSelectedEdge(null)
+                setSelectedNode(id)
+                if (id) setFlyToken((current) => current + 1)
+              }}
+              onSelectEdge={(id) => {
+                if (id) setSelectedNode(null)
+                setSelectedEdge(id)
+              }}
+              onMove={(id, position) => setPositions3d((current) => ({ ...current, [id]: position }))}
+            />
+          ) : (
+            <GraphCanvas
+              nodes={data.nodes}
+              edges={data.edges}
+              positions={positions}
+              selectedNode={selectedNode}
+              selectedEdge={selectedEdge}
+              onSelectNode={setSelectedNode}
+              onSelectEdge={setSelectedEdge}
+              onMove={(id, position) => setPositions((current) => ({ ...current, [id]: position }))}
+            />
+          )}
         </div>
         <GraphPanel
           node={node}

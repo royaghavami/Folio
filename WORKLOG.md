@@ -48,3 +48,7 @@ Paper titles, abstracts, reading notes, independent notes, and dictionary text n
 The graph page reads papers, notes, terms, and projects, and the edges already stored for them. Citations and other links that had no table of their own go in `relationships`. A paper’s citation count is optional. Missing stays missing. Deleting a record removes graph rows that pointed at it.
 
 Backend tests: 23 passed. Frontend tests: 12 passed.
+
+## 2026-12-01 — Spatial graph
+
+The knowledge graph now opens as a 3D view of the same records. React Flow remains the flat view. Positions settle with a fixed force pass and then stay put. Paper size and opacity mean the same thing as before. Frontend tests: 13 passed. Backend tests: 23 passed.

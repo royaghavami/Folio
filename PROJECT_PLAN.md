@@ -65,6 +65,7 @@ The graph reads existing tables. It does not copy them into a second edge list.
 - `resources.citation_count` is null until a count is stored. The graph draws that as a middle size. Zero is a known count and draws smaller. Size uses a log scale capped at 20,000.
 - Paper opacity uses publication year. Unknown years use a neutral opacity. Recency runs from the current year back 25 years.
 - Deleting a paper, note, term, or project deletes `relationships` rows that touch it. Note links and memberships already cascade.
+- The graph opens in three dimensions. Dragging the background orbits the camera. A flat view of the same records remains available. The 3D positions come from a force layout that runs a fixed number of steps, then stops. A node that has already been placed, including one you dragged, stays where it is.
 
 Migration `e7c41a90b2d6` adds `resources.citation_count` and `relationships.reference`.
 
