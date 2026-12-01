@@ -86,7 +86,7 @@ export function NotesPage() {
         {items.map((note) => (
           <li key={note.id} className="py-4">
             <div className="flex items-baseline justify-between gap-3">
-              <Link to={`/notes/${note.id}`} className="font-serif text-2xl hover:text-primary">
+              <Link to={`/notes/${note.id}`} className="read-list-title text-2xl">
                 {note.pinned ? "Pinned · " : ""}{note.title}
               </Link>
               <span className="shrink-0 font-mono text-xs text-muted-foreground">{formatWhen(note.updated_at)}</span>

@@ -96,7 +96,7 @@ export function MarkdownEditor({
           onMouseUp={(event) => onSelection?.(event.currentTarget.value.slice(event.currentTarget.selectionStart, event.currentTarget.selectionEnd))}
           onKeyUp={(event) => onSelection?.(event.currentTarget.value.slice(event.currentTarget.selectionStart, event.currentTarget.selectionEnd))}
           placeholder="Write in Markdown. Ctrl+B bold, Ctrl+I italic, Ctrl+K link, Ctrl+E code."
-          className="min-h-[28rem] w-full resize-y bg-transparent px-5 py-4 text-[17px] leading-[1.7] outline-none placeholder:text-muted-foreground"
+          className="read-editor min-h-[28rem] w-full resize-y bg-transparent px-5 py-4 outline-none placeholder:text-muted-foreground"
         />
       )}
     </div>

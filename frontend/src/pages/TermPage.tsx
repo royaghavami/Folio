@@ -104,7 +104,7 @@ export function TermPage() {
         <Link to="/dictionary" className="text-sm text-muted-foreground hover:text-foreground">Dictionary</Link>
         <span className="font-mono text-xs text-muted-foreground">{status}</span>
       </div>
-      <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Term" className="mt-4 h-auto border-0 bg-transparent px-0 font-serif text-4xl shadow-none focus-visible:ring-0" />
+      <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Term" className="read-title mt-4 h-auto border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
       <div className="mt-3 flex flex-wrap gap-2">
         <select value={familiarity} onChange={(event) => setFamiliarity(event.target.value)} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
           {FAMILIARITY.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
@@ -119,22 +119,22 @@ export function TermPage() {
           }}>Delete</Button>
         )}
       </div>
-      <label className="mt-6 block text-sm">
-        Definition
-        <Textarea value={definition} onChange={(event) => setDefinition(event.target.value)} rows={3} className="mt-1" />
+      <label className="read-callout read-callout-definition mt-6 block">
+        <span className="read-kicker">Definition</span>
+        <Textarea value={definition} onChange={(event) => setDefinition(event.target.value)} rows={3} className="reading-copy mt-2 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
       </label>
-      <label className="mt-4 block text-sm">
-        Explanation
-        <Textarea value={explanation} onChange={(event) => setExplanation(event.target.value)} rows={8} className="mt-1" placeholder="Markdown is fine, including math." />
+      <label className="read-callout read-callout-explanation mt-6 block">
+        <span className="read-kicker">Explanation</span>
+        <Textarea value={explanation} onChange={(event) => setExplanation(event.target.value)} rows={8} className="reading-copy mt-2 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" placeholder="Markdown is fine, including math." />
       </label>
       {explanation.trim() && (
-        <div className="mt-3 rounded-lg border border-border bg-card/40 px-4 py-3">
+        <div className="mt-3 px-1 py-2">
           <MarkdownView body={explanation} />
         </div>
       )}
-      <label className="mt-4 block text-sm">
-        Examples
-        <Textarea value={examples} onChange={(event) => setExamples(event.target.value)} rows={3} className="mt-1" />
+      <label className="read-callout read-callout-example mt-4 block">
+        <span className="read-kicker">Examples</span>
+        <Textarea value={examples} onChange={(event) => setExamples(event.target.value)} rows={3} className="reading-copy mt-2 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
       </label>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="text-sm">Other names
@@ -158,11 +158,11 @@ export function TermPage() {
         })}
       </div>
       <section className="mt-8">
-        <h2 className="font-serif text-2xl">Related terms</h2>
+        <h2 className="read-heading">Related terms</h2>
         <ul className="mt-2 space-y-1">
           {relatedIds.map((id) => (
             <li key={id} className="flex justify-between text-sm">
-              <Link to={`/dictionary/${id}`} className="hover:text-primary">{terms.find((item) => item.id === id)?.term ?? entry?.related.find((item) => item.id === id)?.term ?? "Term"}</Link>
+              <Link to={`/dictionary/${id}`} className="read-link">{terms.find((item) => item.id === id)?.term ?? entry?.related.find((item) => item.id === id)?.term ?? "Term"}</Link>
               <button type="button" className="text-muted-foreground" onClick={() => setRelatedIds(relatedIds.filter((item) => item !== id))}>Remove</button>
             </li>
           ))}
@@ -176,11 +176,11 @@ export function TermPage() {
         </div>
       </section>
       <section className="mt-8">
-        <h2 className="font-serif text-2xl">Papers</h2>
+        <h2 className="read-heading">Papers</h2>
         <ul className="mt-2 space-y-1">
           {resources.map((item) => (
             <li key={item.resource_id} className="flex justify-between gap-3 text-sm">
-              <Link to={`/library/${item.resource_id}`} className="hover:text-primary">{item.title}</Link>
+              <Link to={`/library/${item.resource_id}`} className="read-link">{item.title}</Link>
               <span className="text-muted-foreground">{item.relation_type}</span>
             </li>
           ))}
@@ -203,9 +203,9 @@ export function TermPage() {
       </section>
       {entry && entry.notes.length > 0 && (
         <section className="mt-8">
-          <h2 className="font-serif text-2xl">Notes</h2>
+          <h2 className="read-heading">Notes</h2>
           <ul className="mt-2 space-y-1">
-            {entry.notes.map((note) => <li key={note.id}><Link to={`/notes/${note.id}`} className="text-sm text-primary underline-offset-2 hover:underline">{note.title}</Link></li>)}
+            {entry.notes.map((note) => <li key={note.id}><Link to={`/notes/${note.id}`} className="read-link text-sm">{note.title}</Link></li>)}
           </ul>
         </section>
       )}

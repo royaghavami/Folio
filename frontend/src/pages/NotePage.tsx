@@ -166,7 +166,7 @@ export function NotePage() {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="Note title"
-        className="mt-4 w-full bg-transparent font-serif text-4xl tracking-tight outline-none placeholder:text-muted-foreground"
+        className="read-title mt-4 w-full bg-transparent outline-none placeholder:text-muted-foreground"
       />
       <div className="mt-4 flex flex-wrap gap-2">
         <select value={noteType} onChange={(event) => setNoteType(event.target.value)} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
@@ -213,11 +213,11 @@ export function NotePage() {
         </button>
       )}
       <section className="mt-8">
-        <h2 className="font-serif text-2xl">Linked to</h2>
+        <h2 className="read-heading">Linked to</h2>
         <ul className="mt-3 space-y-2">
           {links.map((link) => (
             <li key={`${link.target_type}:${link.target_id}`} className="flex items-center justify-between gap-3 text-sm">
-              <Link to={href(link)} className="text-primary underline-offset-2 hover:underline">{link.title}</Link>
+              <Link to={href(link)} className="read-link">{link.title}</Link>
               <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setLinks(links.filter((item) => item !== link))}>Remove</button>
             </li>
           ))}
@@ -239,10 +239,10 @@ export function NotePage() {
       </section>
       {backlinks.length > 0 && (
         <section className="mt-8">
-          <h2 className="font-serif text-2xl">Mentioned by</h2>
+          <h2 className="read-heading">Mentioned by</h2>
           <ul className="mt-2 space-y-1">
             {backlinks.map((item) => (
-              <li key={item.id}><Link to={`/notes/${item.id}`} className="text-sm hover:text-primary">{item.title}</Link></li>
+              <li key={item.id}><Link to={`/notes/${item.id}`} className="read-link text-sm">{item.title}</Link></li>
             ))}
           </ul>
         </section>

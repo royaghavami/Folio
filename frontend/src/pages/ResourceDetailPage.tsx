@@ -159,7 +159,7 @@ export function ResourceDetailPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">
         {typeLabel(resource.type)}{resource.year ? ` · ${resource.year}` : ""}{resource.venue ? ` · ${resource.venue}` : ""}
       </p>
-      <h1 className="mt-2 max-w-3xl font-serif text-4xl leading-tight tracking-tight">{resource.title}</h1>
+      <h1 className="read-title mt-2 max-w-3xl">{resource.title}</h1>
       <p className="mt-3 text-sm text-muted-foreground">{formatAuthors(resource.authors, 8)}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <StatusPicker value={resource.reading_status} onChange={(status: ReadingStatus) => void patch({ reading_status: status })} />
@@ -261,7 +261,7 @@ export function ResourceDetailPage() {
               <ul className="mt-2 space-y-2">
                 {related.map((item) => (
                   <li key={item.resource.id}>
-                    <Link to={`/library/${item.resource.id}`} className="text-sm hover:text-primary">{item.resource.title}</Link>
+                    <Link to={`/library/${item.resource.id}`} className="read-link text-sm">{item.resource.title}</Link>
                     <p className="text-xs text-muted-foreground">{item.reasons.join(" · ")}</p>
                   </li>
                 ))}
@@ -430,7 +430,7 @@ export function ResourceDetailPage() {
 function Heading({ children, source }: { children: string; source?: string }) {
   return (
     <div className="flex items-baseline justify-between">
-      <h2 className="font-serif text-2xl">{children}</h2>
+      <h2 className="read-heading">{children}</h2>
       {source && <span className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">{originLabel(source)}</span>}
     </div>
   )
@@ -448,10 +448,10 @@ function Note({
   reading?: boolean
 }) {
   return (
-    <label className="block text-sm">
-      {label}
+    <label className="block">
+      <span className="read-kicker">{label}</span>
       <Textarea
-        className={reading ? "reading-copy mt-1 min-h-32" : "mt-1"}
+        className="reading-copy mt-2 min-h-32"
         rows={reading ? 6 : 4}
         value={value}
         onChange={(event) => onChange(event.target.value)}

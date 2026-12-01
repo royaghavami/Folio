@@ -74,9 +74,9 @@ export function SearchPage() {
             <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
               {entityKind(hit.entity_type)}{hit.resource_type ? ` · ${typeLabel(hit.resource_type)}` : ""}{hit.reading_status ? ` · ${statusLabel(hit.reading_status)}` : ""}
             </div>
-            <Link to={entityPath(hit.entity_type, hit.entity_id)} className="mt-1 block font-serif text-2xl hover:text-primary">{hit.title}</Link>
+            <Link to={entityPath(hit.entity_type, hit.entity_id)} className="read-list-title mt-1 block text-2xl">{hit.title}</Link>
             {hit.snippet && (
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="read-secondary mt-1">
                 {snippetParts(readableSnippet(hit.snippet)).map((part, index) => part.mark
                   ? <mark key={index} className="bg-primary/20 text-foreground">{part.text}</mark>
                   : <span key={index}>{part.text}</span>)}

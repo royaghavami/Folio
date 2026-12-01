@@ -62,14 +62,14 @@ export function ResourceKnowledgePanel({ resourceId }: { resourceId: string }) {
 
   return (
     <section>
-      <h2 className="font-serif text-2xl">Connected knowledge</h2>
+      <h2 className="read-heading">Connected knowledge</h2>
       <p className="mt-1 text-sm text-muted-foreground">Independent notes and dictionary terms. The reading fields above stay on this paper.</p>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
         <div>
           <h3 className="text-sm text-muted-foreground">Notes</h3>
           <ul className="mt-2 space-y-1">
             {(knowledge?.notes ?? []).map((note) => (
-              <li key={note.id}><Link to={`/notes/${note.id}`} className="text-sm text-primary underline-offset-2 hover:underline">{note.title}</Link></li>
+              <li key={note.id}><Link to={`/notes/${note.id}`} className="read-link text-sm">{note.title}</Link></li>
             ))}
             {knowledge && knowledge.notes.length === 0 && <li className="text-sm text-muted-foreground">No notes yet.</li>}
           </ul>
@@ -89,7 +89,7 @@ export function ResourceKnowledgePanel({ resourceId }: { resourceId: string }) {
           <ul className="mt-2 space-y-1">
             {(knowledge?.concepts ?? []).map((concept) => (
               <li key={concept.id} className="text-sm">
-                <Link to={`/dictionary/${concept.id}`} className="text-primary underline-offset-2 hover:underline">{concept.term}</Link>
+                <Link to={`/dictionary/${concept.id}`} className="read-link">{concept.term}</Link>
                 <span className="text-muted-foreground"> · {concept.relation_type}</span>
               </li>
             ))}

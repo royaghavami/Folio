@@ -38,3 +38,7 @@ Notes and dictionary entries are real records. A note can point at several paper
 The desk has Notes and Dictionary in the sidebar, a Markdown editor with preview and autosave, a term page, backlinks, quick capture from Add, and search that opens the right kind of record. Reading fields on a paper were left in place. The graph is still not drawn.
 
 Backend tests: 21 passed. Frontend tests: 7 passed. Typecheck passed.
+
+## 2026-12-01 — Reading type
+
+Paper titles, abstracts, reading notes, independent notes, and dictionary text now use Source Serif 4, with their own sizes and a small set of reading colors. Newsreader stays on the logo and the page titles that are navigation, not the thing being read. Sidebar, controls, and metadata labels are unchanged.

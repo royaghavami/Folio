@@ -13,7 +13,7 @@ export function ResourceRow({
     <article className="group grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border/70 py-3.5 last:border-b-0">
       <div className="min-w-0">
         <Link to={`/library/${resource.id}`} className="block">
-          <h3 className="truncate font-serif text-lg leading-snug tracking-tight group-hover:text-primary">
+          <h3 className="read-list-title truncate text-lg">
             {resource.title}
           </h3>
         </Link>

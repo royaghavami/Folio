@@ -85,7 +85,7 @@ export function DictionaryPage() {
       {sort === "term" && recent.length > 0 && !query && !letter && (
         <p className="mt-4 text-sm text-muted-foreground">
           Recent: {recent.map((item, index) => (
-            <span key={item.id}>{index > 0 ? ", " : ""}<Link to={`/dictionary/${item.id}`} className="text-foreground hover:text-primary">{item.term}</Link></span>
+            <span key={item.id}>{index > 0 ? ", " : ""}<Link to={`/dictionary/${item.id}`} className="read-link">{item.term}</Link></span>
           ))}
         </p>
       )}
@@ -98,13 +98,13 @@ export function DictionaryPage() {
         {items.map((item) => (
           <li key={item.id} className="py-3">
             <div className="flex items-baseline justify-between gap-3">
-              <Link to={`/dictionary/${item.id}`} className="font-serif text-2xl hover:text-primary">{item.term}</Link>
+              <Link to={`/dictionary/${item.id}`} className="read-list-title text-2xl">{item.term}</Link>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {FAMILIARITY.find((level) => level.value === item.familiarity)?.label ?? item.familiarity}
                 {item.category ? ` · ${item.category}` : ""}
               </span>
             </div>
-            {item.definition && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{item.definition}</p>}
+            {item.definition && <p className="read-secondary mt-1 line-clamp-2">{item.definition}</p>}
           </li>
         ))}
       </ul>

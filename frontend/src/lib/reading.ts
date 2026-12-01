@@ -7,7 +7,7 @@ export type ReadingSettings = {
 }
 
 export const readingDefaults: ReadingSettings = {
-  size: 17,
+  size: 18,
   leading: 1.7,
   measure: 800,
 }
