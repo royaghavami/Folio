@@ -1,0 +1,17 @@
+{
+  "name": "folio",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,yellow \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "backend/.venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8787 --reload",
+    "dev:web": "npm run dev --prefix frontend",
+    "test": "npm run test:api && npm run test:web",
+    "test:api": "backend/.venv/bin/pytest -q --rootdir backend backend/tests",
+    "test:web": "npm test --prefix frontend",
+    "migrate": "cd backend && .venv/bin/python -m app.cli migrate",
+    "backup": "cd backend && .venv/bin/python -m app.cli backup"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
