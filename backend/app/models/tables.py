@@ -25,6 +25,7 @@ class Resource(Base):
     title: Mapped[str] = mapped_column(Text, nullable=False)
     normalized_title: Mapped[str] = mapped_column(String(500), nullable=False, default="", index=True)
     year: Mapped[int | None] = mapped_column(Integer)
+    citation_count: Mapped[int | None] = mapped_column(Integer)
     abstract: Mapped[str | None] = mapped_column(Text)
     doi: Mapped[str | None] = mapped_column(Text)
     doi_normalized: Mapped[str | None] = mapped_column(String(255), index=True)
@@ -390,4 +391,5 @@ class Relationship(Base):
     target_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
     relation_type: Mapped[str] = mapped_column(String(32), nullable=False)
     note: Mapped[str | None] = mapped_column(Text)
+    reference: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

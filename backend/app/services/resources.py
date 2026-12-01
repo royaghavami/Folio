@@ -82,6 +82,7 @@ class ResourceService:
             title=payload.title.strip(),
             normalized_title=normalize_text(payload.title),
             year=payload.year,
+            citation_count=payload.citation_count,
             abstract=_blank(payload.abstract),
             doi=_blank(payload.doi),
             doi_normalized=normalize_doi(payload.doi),

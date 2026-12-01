@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
+import { EntityConnections } from "@/components/graph/EntityConnections"
 import { ResourceKnowledgePanel } from "@/components/knowledge/ResourceKnowledge"
 import { StatusPicker } from "@/components/library/StatusPicker"
 import {
@@ -249,6 +250,7 @@ export function ResourceDetailPage() {
             <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Autosaves</p>
           </section>
           <ResourceKnowledgePanel resourceId={resource.id} />
+          <EntityConnections entityType="resource" entityId={resource.id} />
           {pdf && (
             <section>
               <Heading>PDF</Heading>
@@ -275,6 +277,26 @@ export function ResourceDetailPage() {
           <Meta label="URL" value={resource.url} source={resource.field_origins.url} href={resource.url} />
           <Meta label="Publisher" value={resource.publisher} source={resource.field_origins.publisher} />
           <div>
+            <label className="block">
+              <span className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Citation count</span>
+              <input
+                type="number"
+                min={0}
+                value={resource.citation_count ?? ""}
+                placeholder="Unknown"
+                aria-label="Citation count"
+                className="mt-1 h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
+                onChange={(event) => {
+                  const raw = event.target.value
+                  if (raw === "") {
+                    void patch({ citation_count: null })
+                    return
+                  }
+                  const count = Number(raw)
+                  if (!Number.isNaN(count)) void patch({ citation_count: count })
+                }}
+              />
+            </label>
             <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">Keywords</div>
             <p className="mt-1">{resource.keywords.join(", ") || "None yet"}</p>
           </div>

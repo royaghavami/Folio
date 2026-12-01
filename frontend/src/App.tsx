@@ -10,6 +10,7 @@ import { ProjectsPage } from "@/pages/ProjectsPage"
 import { ResourceDetailPage } from "@/pages/ResourceDetailPage"
 import { ResourceNewPage } from "@/pages/ResourceNewPage"
 import { DictionaryPage } from "@/pages/DictionaryPage"
+import { GraphPage } from "@/pages/GraphPage"
 import { NotePage } from "@/pages/NotePage"
 import { NotesPage } from "@/pages/NotesPage"
 import { SearchPage } from "@/pages/SearchPage"
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="notes/:noteId" element={<NotePage />} />
             <Route path="dictionary" element={<DictionaryPage />} />
             <Route path="dictionary/:entryId" element={<TermPage />} />
+            <Route path="graph" element={<GraphPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

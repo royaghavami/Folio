@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
+import { EntityConnections } from "@/components/graph/EntityConnections"
 import { QuickCapture } from "@/components/knowledge/QuickCapture"
 import { MarkdownEditor } from "@/components/markdown/MarkdownEditor"
 import { Button } from "@/components/ui/button"
@@ -212,6 +213,7 @@ export function NotePage() {
           Save “{selection.trim().slice(0, 80)}” as a dictionary term
         </button>
       )}
+      {!creating && idRef.current && <div className="mt-8"><EntityConnections entityType="note" entityId={idRef.current} /></div>}
       <section className="mt-8">
         <h2 className="read-heading">Linked to</h2>
         <ul className="mt-3 space-y-2">

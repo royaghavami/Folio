@@ -1,4 +1,4 @@
-import { BookMarked, Library, FolderTree, LayoutDashboard, NotebookPen, Waypoints } from "lucide-react"
+import { BookMarked, Library, FolderTree, LayoutDashboard, Network, NotebookPen, Waypoints } from "lucide-react"
 import { NavLink } from "react-router"
 import { cn } from "@/lib/utils"
 
@@ -9,6 +9,7 @@ const items = [
   { to: "/projects", label: "Projects", icon: Waypoints, end: false },
   { to: "/notes", label: "Notes", icon: NotebookPen, end: false },
   { to: "/dictionary", label: "Dictionary", icon: BookMarked, end: false },
+  { to: "/graph", label: "Graph", icon: Network, end: false },
 ]
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {

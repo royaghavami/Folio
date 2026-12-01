@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "react-router"
+import { toast } from "sonner"
+import { GraphCanvas } from "@/components/graph/GraphCanvas"
+import { GraphPanel } from "@/components/graph/GraphPanel"
+import { api, ApiError } from "@/lib/api"
+import { placeNodes } from "@/lib/graph"
+import type { Collection, GraphData, Project, TagItem } from "@/types"
+
+const nodeChoices = [
+  ["resource", "Papers"],
+  ["note", "Notes"],
+  ["dictionary_entry", "Terms"],
+  ["project", "Projects"],
+] as const
+
+const relationChoices = ["cites", "related", "references", "explains", "introduces", "discusses", "contains"]
+
+export function GraphPage() {
+  const [params, setParams] = useSearchParams()
+  const [data, setData] = useState<GraphData>({ nodes: [], edges: [], truncated: false })
+  const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [query, setQuery] = useState(params.get("q") ?? "")
+  const [nodeTypes, setNodeTypes] = useState<string[]>(params.get("node_types")?.split(",") ?? nodeChoices.map(([value]) => value))
+  const [relationTypes, setRelationTypes] = useState<string[]>(params.get("relation_types")?.split(",") ?? relationChoices)
+  const [collectionId, setCollectionId] = useState(params.get("collection_id") ?? "")
+  const [projectId, setProjectId] = useState(params.get("project_id") ?? "")
+  const [tagId, setTagId] = useState(params.get("tag_id") ?? "")
+  const [yearFrom, setYearFrom] = useState(params.get("year_from") ?? "")
+  const [yearTo, setYearTo] = useState(params.get("year_to") ?? "")
+  const [depth, setDepth] = useState(params.get("depth") ?? "1")
+  const [selectedNode, setSelectedNode] = useState<string | null>(params.get("focus_id") ? `${params.get("focus_type")}:${params.get("focus_id")}` : null)
+  const [selectedEdge, setSelectedEdge] = useState<string | null>(null)
+  const [collections, setCollections] = useState<Collection[]>([])
+  const [projects, setProjects] = useState<Project[]>([])
+  const [tags, setTags] = useState<TagItem[]>([])
+
+  const focusType = params.get("focus_type") ?? ""
+  const focusId = params.get("focus_id") ?? ""
+
+  useEffect(() => {
+    api.collections().then(setCollections).catch(() => undefined)
+    api.projects().then(setProjects).catch(() => undefined)
+    api.tags().then(setTags).catch(() => undefined)
+  }, [])
+
+  function graphParams() {
+    return {
+      node_types: nodeTypes.join(","),
+      relation_types: relationTypes.join(","),
+      collection_id: collectionId || undefined,
+      project_id: projectId || undefined,
+      tag_id: tagId || undefined,
+      year_from: yearFrom || undefined,
+      year_to: yearTo || undefined,
+      focus_type: focusType || undefined,
+      focus_id: focusId || undefined,
+      depth: focusId ? depth : undefined,
+      q: query.trim() || undefined,
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    api.graph(graphParams()).then((graph) => {
+      if (cancelled) return
+      setData(graph)
+      setPositions((current) => placeNodes(graph.nodes, graph.edges, current))
+      setError(null)
+    }).catch((reason: unknown) => {
+      if (!cancelled) setError(reason instanceof ApiError ? reason.message : "The graph could not be loaded.")
+    }).finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [nodeTypes, relationTypes, collectionId, projectId, tagId, yearFrom, yearTo, focusType, focusId, depth, query])
+
+  const node = data.nodes.find((item) => item.id === selectedNode) ?? null
+  const edge = data.edges.find((item) => item.id === selectedEdge) ?? null
+  const active = useMemo(
+    () => [collectionId, projectId, tagId, yearFrom, yearTo, query, focusId].some(Boolean) || nodeTypes.length < 4 || relationTypes.length < relationChoices.length,
+    [collectionId, projectId, tagId, yearFrom, yearTo, query, focusId, nodeTypes, relationTypes],
+  )
+
+  function clearFilters() {
+    setQuery("")
+    setNodeTypes(nodeChoices.map(([value]) => value))
+    setRelationTypes([...relationChoices])
+    setCollectionId("")
+    setProjectId("")
+    setTagId("")
+    setYearFrom("")
+    setYearTo("")
+    setParams({})
+  }
+
+  function focus(type: string, id: string) {
+    const next = new URLSearchParams(params)
+    next.set("focus_type", type)
+    next.set("focus_id", id)
+    next.set("depth", depth)
+    setParams(next)
+    setSelectedNode(`${type}:${id}`)
+  }
+
+  async function createRelation(relation: string, targetType: string, targetId: string) {
+    if (!node) return
+    try {
+      await api.createEdge({
+        source_type: node.entity_type,
+        source_id: node.entity_id,
+        target_type: targetType,
+        target_id: targetId,
+        relation_type: relation,
+      })
+      const graph = await api.graph(graphParams())
+      setData(graph)
+      setPositions((current) => placeNodes(graph.nodes, graph.edges, current))
+    } catch (reason) {
+      toast.error(reason instanceof ApiError ? reason.message : "The relationship was not saved.")
+    }
+  }
+
+  async function updateEdge(description: string, reference: string) {
+    if (!edge) return
+    try {
+      await api.updateEdge(edge.id, { description, reference })
+      toast.success("Relationship updated")
+    } catch (reason) {
+      toast.error(reason instanceof ApiError ? reason.message : "The relationship was not updated.")
+    }
+  }
+
+  async function deleteEdge() {
+    if (!edge) return
+    try {
+      await api.deleteEdge(edge.id)
+      setSelectedEdge(null)
+      const graph = await api.graph(graphParams())
+      setData(graph)
+    } catch (reason) {
+      toast.error(reason instanceof ApiError ? reason.message : "The relationship was not removed.")
+    }
+  }
+
+  return (
+    <div className="-mx-4 -my-6 flex h-[calc(100svh-4.5rem)] flex-col md:-mx-8 md:-my-8">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a node" aria-label="Find a node" className="h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm sm:w-48" />
+        {nodeChoices.map(([value, label]) => (
+          <FilterChip key={value} on={nodeTypes.includes(value)} label={label} onClick={() => setNodeTypes(toggle(nodeTypes, value))} />
+        ))}
+        <select value={collectionId} onChange={(event) => setCollectionId(event.target.value)} aria-label="Collection" className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+          <option value="">All collections</option>
+          {collections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+        <select value={projectId} onChange={(event) => setProjectId(event.target.value)} aria-label="Project" className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+          <option value="">All projects</option>
+          {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+        <select value={tagId} onChange={(event) => setTagId(event.target.value)} aria-label="Tag" className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+          <option value="">All tags</option>
+          {tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+        <input value={yearFrom} onChange={(event) => setYearFrom(event.target.value)} placeholder="From" aria-label="Year from" className="h-9 w-20 rounded-md border border-input bg-transparent px-2 text-sm" />
+        <input value={yearTo} onChange={(event) => setYearTo(event.target.value)} placeholder="To" aria-label="Year to" className="h-9 w-20 rounded-md border border-input bg-transparent px-2 text-sm" />
+        <select value={depth} onChange={(event) => setDepth(event.target.value)} aria-label="Neighborhood depth" className="h-9 rounded-md border border-input bg-transparent px-2 text-sm" disabled={!focusId}>
+          <option value="1">One step</option>
+          <option value="2">Two steps</option>
+          <option value="4">Four steps</option>
+        </select>
+        {relationChoices.map((value) => (
+          <FilterChip key={value} on={relationTypes.includes(value)} label={value} onClick={() => setRelationTypes(toggle(relationTypes, value))} />
+        ))}
+        {active && <button type="button" className="text-sm text-[#b4c2ee]" onClick={clearFilters}>Clear filters</button>}
+        <p className="basis-full text-xs leading-relaxed text-muted-foreground">
+          Paper size is citation count on a log scale. A missing count uses the middle size, not zero. Opacity is publication recency; a missing year stays neutral. Circles are papers, rounded rectangles notes, diamonds terms, squares projects.
+        </p>
+      </div>
+      {error && <p className="px-4 py-2 text-sm text-destructive">{error}</p>}
+      {loading && <p className="px-4 py-2 text-sm text-muted-foreground">Loading the graph…</p>}
+      {data.truncated && <p className="px-4 py-1 text-xs text-muted-foreground">Showing the first 500 records. Focus a node to narrow it.</p>}
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="min-h-80 min-w-0 flex-1">
+          <GraphCanvas
+            nodes={data.nodes}
+            edges={data.edges}
+            positions={positions}
+            selectedNode={selectedNode}
+            selectedEdge={selectedEdge}
+            onSelectNode={setSelectedNode}
+            onSelectEdge={setSelectedEdge}
+            onMove={(id, position) => setPositions((current) => ({ ...current, [id]: position }))}
+          />
+        </div>
+        <GraphPanel
+          node={node}
+          edge={edge}
+          nodes={data.nodes}
+          edges={data.edges}
+          focused={Boolean(focusId)}
+          onFocus={() => node && focus(node.entity_type, node.entity_id)}
+          onClearFocus={() => {
+            const next = new URLSearchParams(params)
+            next.delete("focus_type")
+            next.delete("focus_id")
+            setParams(next)
+          }}
+          onCreate={createRelation}
+          onUpdate={updateEdge}
+          onDelete={deleteEdge}
+        />
+      </div>
+    </div>
+  )
+}
+
+function FilterChip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={on ? "rounded-full bg-primary/20 px-2 py-1 text-xs" : "rounded-full px-2 py-1 text-xs text-muted-foreground"}>
+      {label}
+    </button>
+  )
+}
+
+function toggle(values: string[], value: string) {
+  return values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
+}

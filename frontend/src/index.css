@@ -400,6 +400,27 @@ textarea.read-title {
   background: transparent;
 }
 
+.folio-graph .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: none;
+}
+
+.folio-graph .react-flow__controls-button {
+  background: var(--popover);
+  border-bottom-color: var(--border);
+  fill: var(--foreground);
+}
+
+.folio-graph .react-flow__controls-button:hover {
+  background: var(--accent);
+}
+
+.folio-graph .react-flow__edge-textbg {
+  fill: var(--popover);
+}
+
 .markdown-body .katex {
   color: var(--foreground);
 }

@@ -42,6 +42,7 @@ class Draft(BaseModel):
     type: ResourceType = "paper"
     title: str = ""
     year: int | None = None
+    citation_count: int | None = Field(default=None, ge=0)
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None
@@ -82,6 +83,7 @@ class ResourceUpdate(BaseModel):
     type: ResourceType | None = None
     title: str | None = Field(default=None, min_length=1, max_length=1000)
     year: int | None = None
+    citation_count: int | None = Field(default=None, ge=0)
     abstract: str | None = None
     doi: str | None = None
     url: str | None = None
@@ -159,6 +161,7 @@ class ResourceDetail(ResourceSummary):
     open_questions: str | None = None
     findings: str | None = None
     limitations: str | None = None
+    citation_count: int | None = None
     keywords: list[str]
     field_origins: dict[str, str]
     attachments: list[AttachmentOut]
@@ -526,3 +529,55 @@ class ConceptMention(BaseModel):
 class ResourceKnowledge(BaseModel):
     notes: list[NoteSummary]
     concepts: list[ConceptMention]
+
+
+class GraphNode(BaseModel):
+    id: str
+    entity_type: str
+    entity_id: str
+    title: str
+    href: str
+    subtitle: str | None = None
+    year: int | None = None
+    citation_count: int | None = None
+    citation_known: bool = False
+    year_known: bool = False
+    size: float
+    opacity: float
+    shape: str
+
+
+class GraphEdge(BaseModel):
+    id: str
+    source: str
+    target: str
+    source_title: str
+    target_title: str
+    relation_type: str
+    label: str
+    description: str | None = None
+    reference: str | None = None
+    directed: bool
+    created_at: datetime | None = None
+    editable: bool
+
+
+class GraphOut(BaseModel):
+    nodes: list[GraphNode]
+    edges: list[GraphEdge]
+    truncated: bool = False
+
+
+class GraphEdgeIn(BaseModel):
+    source_type: Literal["resource", "note", "dictionary_entry", "project"]
+    source_id: str
+    target_type: Literal["resource", "note", "dictionary_entry", "project"]
+    target_id: str
+    relation_type: str
+    description: str | None = None
+    reference: str | None = None
+
+
+class GraphEdgeUpdate(BaseModel):
+    description: str | None = None
+    reference: str | None = None

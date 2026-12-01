@@ -85,7 +85,7 @@ export function AppShell() {
             The API is not responding on this machine.
           </div>
         )}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
+        <main className={location.pathname === "/graph" ? "min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8" : "mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8"}>
           <Outlet />
         </main>
       </div>

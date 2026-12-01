@@ -2,7 +2,7 @@
 
 Folio is a local research desk. It keeps papers, reading status, collections, tags, projects, notes, and a technical dictionary in a SQLite database on your machine. Metadata from Crossref, OpenAlex, arXiv, or a page is a suggestion until you save it. Files you already have can stay where they are.
 
-The knowledge graph is still not drawn. Notes and terms already store the links a later graph can read.
+The graph draws papers, notes, terms, and projects from the relationships you stored. It does not invent links.
 
 ## Run it
 

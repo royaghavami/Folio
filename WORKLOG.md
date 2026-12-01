@@ -42,3 +42,9 @@ Backend tests: 21 passed. Frontend tests: 7 passed. Typecheck passed.
 ## 2026-12-01 — Reading type
 
 Paper titles, abstracts, reading notes, independent notes, and dictionary text now use Source Serif 4, with their own sizes and a small set of reading colors. Newsreader stays on the logo and the page titles that are navigation, not the thing being read. Sidebar, controls, and metadata labels are unchanged.
+
+## 2026-12-01 — Knowledge graph
+
+The graph page reads papers, notes, terms, and projects, and the edges already stored for them. Citations and other links that had no table of their own go in `relationships`. A paper’s citation count is optional. Missing stays missing. Deleting a record removes graph rows that pointed at it.
+
+Backend tests: 23 passed. Frontend tests: 12 passed.

@@ -1,12 +1,12 @@
 # Folio — Project Plan
 
-## Status after Phase 2
+## Status after Phase 3
 
-Phase 1 remains usable. Phase 2 adds independent notes and a technical dictionary, linked to papers and to each other, and included in the same full-text index.
+The desk now has a knowledge graph over the records you already keep. Papers, notes, terms, and projects are nodes. Edges are the relationships stored in the database. Nothing is inferred.
 
-Shipped: the Phase 1 library, plus note records (types, tags, pin, archive, Markdown editor with preview, autosave), dictionary entries (definition, explanation, examples, aliases, abbreviations, category, familiarity, related terms), explicit links among notes, papers, projects, and terms, backlinks on each side, quick capture, and search filters for papers, notes, and terms.
+Shipped with the graph: citation count as an optional number on a paper, neighborhood focus, filters, and a way to add or remove a relationship from the graph or from a record page.
 
-Not shipped, and not shown as if they work: the knowledge graph, spaced repetition, citation export, in-app restore, semantic search, and any language model. Reading fields on a paper stay where they were. They are not notes.
+Not shipped: spaced repetition, citation export, in-app restore, semantic search, and any language model. Reading fields on a paper are still not notes.
 
 ## Foundation review
 
@@ -54,9 +54,23 @@ Notes, terms, and papers stay separate rows. A note is not a column on a paper.
 
 Migration `c3a91e7b2f10` adds the new columns and the two tag tables. It does not rewrite existing papers.
 
+## Phase 3 decisions
+
+The graph reads existing tables. It does not copy them into a second edge list.
+
+- Note links stay in `note_links`. A link to a term is shown as Explains. Other note links are shown as References.
+- Related terms stay in `dictionary_relations`.
+- A project’s papers stay in `project_resources` and are shown as Contains.
+- Citations, paper-to-paper relations, paper-to-term links, and a project’s notes or terms live in `relationships`.
+- `resources.citation_count` is null until a count is stored. The graph draws that as a middle size. Zero is a known count and draws smaller. Size uses a log scale capped at 20,000.
+- Paper opacity uses publication year. Unknown years use a neutral opacity. Recency runs from the current year back 25 years.
+- Deleting a paper, note, term, or project deletes `relationships` rows that touch it. Note links and memberships already cascade.
+
+Migration `e7c41a90b2d6` adds `resources.citation_count` and `relationships.reference`.
+
 ## Next phase
 
-Phase 3 should be the knowledge graph. The edges it needs are already written: paper-to-term relations, and note links that a graph view can read without becoming the source of truth. Citation export can follow. Do not add a flashcard scheduler until the dictionary has been used for a while.
+Citation export can follow, using the citation edges the graph now stores. A flashcard schedule can wait until the dictionary has been used for a while. Do not infer edges from text.
 
 Folio is a local-first research desk for collecting literature, keeping reading state, organizing collections and projects, and (in later phases) linking notes, concepts, and a knowledge graph. It is a personal tool, not a hosted multi-user product.
 
@@ -217,9 +231,9 @@ Scaffolding, migrations, design system, dashboard, library CRUD, DOI/URL/PDF/pat
 
 Notes and dictionary APIs and screens, Markdown with preview, pin and archive, familiarity, aliases, backlinks, links among notes, papers, projects, and terms, quick capture, and search over papers, notes, and terms. Automatic term detection while typing, and spaced repetition, are not in this release.
 
-### Phase 3 — Graph and research tools
+### Phase 3 — Knowledge graph (this release)
 
-Relationship API, React Flow local graph, literature comparison, citation export, richer reading queue.
+Interactive graph of papers, notes, terms, and projects. Real stored edges only. Citation size, publication opacity, focus, filters, and relationship editing. Citation export is still later.
 
 ### Phase 4 — Automation
 

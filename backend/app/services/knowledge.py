@@ -156,6 +156,9 @@ class NoteService:
     def delete(self, note_id: str) -> None:
         note = self.get(note_id)
         detach_target(self.session, "note", note.id)
+        from app.services.graph import purge_relationships
+
+        purge_relationships(self.session, "note", note.id)
         drop_document(self.session, "note", note.id)
         self.session.delete(note)
         self.session.commit()
@@ -326,12 +329,9 @@ class DictionaryService:
     def delete(self, entry_id: str) -> None:
         entry = self.get(entry_id)
         detach_target(self.session, "dictionary_entry", entry.id)
-        self.session.execute(
-            delete(Relationship).where(
-                Relationship.target_type == "dictionary_entry",
-                Relationship.target_id == entry.id,
-            )
-        )
+        from app.services.graph import purge_relationships
+
+        purge_relationships(self.session, "dictionary_entry", entry.id)
         self.session.execute(
             delete(DictionaryRelation).where(
                 or_(

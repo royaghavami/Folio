@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest"
+import { edgeEmphasis, emphasisFor, placeNodes, relationsFor } from "@/lib/graph"
+import type { GraphEdge, GraphNode } from "@/types"
+
+const paper = (id: string, title: string): GraphNode => ({
+  id: `resource:${id}`,
+  entity_type: "resource",
+  entity_id: id,
+  title,
+  href: `/library/${id}`,
+  subtitle: null,
+  year: 2020,
+  citation_count: null,
+  citation_known: false,
+  year_known: true,
+  size: 52,
+  opacity: 0.72,
+  shape: "circle",
+})
+
+const edge = (id: string, source: string, target: string): GraphEdge => ({
+  id,
+  source,
+  target,
+  source_title: source,
+  target_title: target,
+  relation_type: "cites",
+  label: "Cites",
+  description: null,
+  reference: null,
+  directed: true,
+  created_at: null,
+  editable: true,
+})
+
+describe("graph interaction", () => {
+  it("keeps a dragged node in place when the graph is laid out again", () => {
+    const nodes = [paper("a", "One"), paper("b", "Two")]
+    const edges = [edge("rel/1", "resource:a", "resource:b")]
+    const first = placeNodes(nodes, edges)
+    const moved = { ...first, "resource:a": { x: 40, y: 80 } }
+    const second = placeNodes(nodes, edges, moved)
+    expect(second["resource:a"]).toEqual({ x: 40, y: 80 })
+  })
+
+  it("dims everything that is not the selection or its neighbor", () => {
+    const edges = [edge("rel/1", "resource:a", "resource:b")]
+    expect(emphasisFor("resource:a", edges, "resource:a", null)).toBe("selected")
+    expect(emphasisFor("resource:b", edges, "resource:a", null)).toBe("near")
+    expect(emphasisFor("resource:c", edges, "resource:a", null)).toBe("dim")
+    expect(edgeEmphasis(edges[0], null, "rel/1")).toBe("selected")
+    expect(edgeEmphasis(edge("rel/2", "resource:c", "resource:d"), null, "rel/1")).toBe("dim")
+  })
+
+  it("offers relationship types that match the selected record", () => {
+    expect(relationsFor("resource").map((item) => item.relation)).toContain("cites")
+    expect(relationsFor("note").some((item) => item.relation === "explains")).toBe(true)
+    expect(relationsFor("project").every((item) => item.relation === "contains")).toBe(true)
+  })
+})

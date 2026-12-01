@@ -103,6 +103,7 @@ export interface ResourceDetail extends ResourceSummary {
   open_questions: string | null
   findings: string | null
   limitations: string | null
+  citation_count: number | null
   keywords: string[]
   field_origins: Record<string, string>
   attachments: Attachment[]
@@ -231,6 +232,43 @@ export interface DictionaryDetail extends DictionarySummary {
 export interface ResourceKnowledge {
   notes: NoteSummary[]
   concepts: { id: string; term: string; relation_type: string }[]
+}
+
+export interface GraphNode {
+  id: string
+  entity_type: string
+  entity_id: string
+  title: string
+  href: string
+  subtitle: string | null
+  year: number | null
+  citation_count: number | null
+  citation_known: boolean
+  year_known: boolean
+  size: number
+  opacity: number
+  shape: string
+}
+
+export interface GraphEdge {
+  id: string
+  source: string
+  target: string
+  source_title: string
+  target_title: string
+  relation_type: string
+  label: string
+  description: string | null
+  reference: string | null
+  directed: boolean
+  created_at: string | null
+  editable: boolean
+}
+
+export interface GraphData {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  truncated: boolean
 }
 
 export interface SearchHit {

@@ -101,6 +101,7 @@ export function CommandPalette({
           <CommandItem onSelect={() => go("/notes/new")}>New note</CommandItem>
           <CommandItem onSelect={() => { onOpenChange(false); onCapture?.("note") }}>Quick note</CommandItem>
           <CommandItem onSelect={() => go("/dictionary")}>Dictionary</CommandItem>
+          <CommandItem onSelect={() => go("/graph")}>Knowledge graph</CommandItem>
           <CommandItem onSelect={() => { onOpenChange(false); onCapture?.("term") }}>Quick term</CommandItem>
           <CommandItem onSelect={() => go("/search")}>Search page</CommandItem>
           <CommandItem onSelect={() => void backup()}>Back up the database</CommandItem>

@@ -38,6 +38,7 @@ def detail(resource: Resource, settings: Settings) -> ResourceDetail:
         open_questions=resource.open_questions,
         findings=resource.findings,
         limitations=resource.limitations,
+        citation_count=resource.citation_count,
         keywords=[item.keyword for item in resource.keywords],
         field_origins=dict(resource.field_origins or {}),
         attachments=[attachment_out(item, settings) for item in resource.attachments],

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router"
 import { toast } from "sonner"
+import { EntityConnections } from "@/components/graph/EntityConnections"
 import { MarkdownView } from "@/components/markdown/MarkdownView"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -157,6 +158,7 @@ export function TermPage() {
           )
         })}
       </div>
+      {!creating && entryId && <div className="mt-8"><EntityConnections entityType="dictionary_entry" entityId={entryId} /></div>}
       <section className="mt-8">
         <h2 className="read-heading">Related terms</h2>
         <ul className="mt-2 space-y-1">

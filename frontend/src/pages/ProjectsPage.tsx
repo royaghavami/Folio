@@ -75,6 +75,7 @@ function ProjectBlock({
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl">{project.name}</h2>
+          <Link to={`/graph?focus_type=project&focus_id=${project.id}&depth=1`} className="text-sm text-primary">Open in the graph</Link>
           {project.description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{project.description}</p>}
         </div>
         <div className="flex items-center gap-2">

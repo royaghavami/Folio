@@ -14,6 +14,8 @@ import type {
   DictionarySummary,
   NoteDetail,
   NoteSummary,
+  GraphData,
+  GraphEdge,
   ResourceKnowledge,
   SearchHit,
   TagItem,
@@ -168,5 +170,17 @@ export const api = {
     request<DictionaryDetail>(`/api/dictionary/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   deleteTerm: (id: string) => request<void>(`/api/dictionary/${id}`, { method: "DELETE" }),
   resourceKnowledge: (id: string) => request<ResourceKnowledge>(`/api/resources/${id}/knowledge`),
+  graph: (params: Record<string, string | number | undefined> = {}) => {
+    const query = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== "") query.set(key, String(value))
+    }
+    return request<GraphData>(`/api/graph?${query}`)
+  },
+  createEdge: (body: Record<string, unknown>) =>
+    request<GraphEdge>("/api/graph/edges", { method: "POST", body: JSON.stringify(body) }),
+  updateEdge: (id: string, body: Record<string, unknown>) =>
+    request<GraphEdge>(`/api/graph/edges/${encodeURI(id)}`, { method: "PATCH", body: JSON.stringify(body) }),
+  deleteEdge: (id: string) => request<void>(`/api/graph/edges/${encodeURI(id)}`, { method: "DELETE" }),
   backup: () => request<BackupInfo>("/api/maintenance/backup", { method: "POST" }),
 }

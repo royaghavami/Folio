@@ -215,6 +215,9 @@ class OrganizationService:
             ).all()
         )
         detach_target(self.session, "project", project.id)
+        from app.services.graph import purge_relationships
+
+        purge_relationships(self.session, "project", project.id)
         self.session.delete(project)
         self.session.flush()
         self._reindex_many(resource_ids)
