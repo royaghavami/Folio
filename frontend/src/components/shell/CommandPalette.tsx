@@ -1,3 +1,4 @@
+import { EntityIndicator } from "@/components/knowledge/EntityIndicator"
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router"
 import { toast } from "sonner"
@@ -81,7 +82,7 @@ export function CommandPalette({
             <CommandGroup key={kind} heading={kind === "resource" ? "Papers" : kind === "note" ? "Notes" : "Dictionary"}>
               {group.map((hit) => (
                 <CommandItem key={`${hit.entity_type}:${hit.entity_id}`} value={`${hit.title} ${hit.entity_id}`} onSelect={() => go(entityPath(hit.entity_type, hit.entity_id))}>
-                  <span className="truncate">{hit.title}</span>
+                  <EntityIndicator type={hit.entity_type} /><span className="truncate">{hit.title}</span>
                   <span className="ml-auto text-xs text-muted-foreground">
                     {hit.reading_status ? statusLabel(hit.reading_status) : entityKind(hit.entity_type)}
                   </span>

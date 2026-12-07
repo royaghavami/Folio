@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useRef } from "react"
 import { ResearchNode, type ResearchNodeData } from "@/components/graph/ResearchNode"
 import { edgeEmphasis, emphasisFor } from "@/lib/graph"
+import { useTheme, useGraphPalette } from "@/lib/theme"
 import type { GraphEdge, GraphNode } from "@/types"
 import "@xyflow/react/dist/style.css"
 
@@ -52,6 +53,8 @@ function CanvasBody({
   onSelectEdge: (id: string | null) => void
   onMove: (id: string, position: { x: number; y: number }) => void
 }) {
+  const { theme } = useTheme()
+  const palette = useGraphPalette()
   const flow = useReactFlow()
   const fitted = useRef(false)
   useEffect(() => {
@@ -81,7 +84,7 @@ function CanvasBody({
     () =>
       edges.map((edge) => {
         const emphasis = edgeEmphasis(edge, selectedNode, selectedEdge)
-        const color = emphasis === "selected" ? "#f4f0fa" : emphasis === "near" ? "#cfc6e2" : "#6d6880"
+        const color = emphasis === "selected" ? palette.selected : emphasis === "near" ? palette.connection : palette.edge
         return {
           id: edge.id,
           source: edge.source,
@@ -90,16 +93,17 @@ function CanvasBody({
           interactionWidth: 24,
           label: emphasis === "selected" || emphasis === "near" ? edge.label : undefined,
           style: { stroke: color, strokeWidth: emphasis === "selected" ? 2.4 : 1.4, opacity: emphasis === "dim" ? 0.18 : 0.9 },
-          labelStyle: { fill: "#f4f0fa", fontSize: 12 },
+          labelStyle: { fill: palette.text, fontSize: 12 },
           markerEnd: edge.directed ? { type: MarkerType.ArrowClosed, color, width: 16, height: 16 } : undefined,
         }
       }),
-    [edges, selectedNode, selectedEdge],
+    [edges, selectedNode, selectedEdge, palette],
   )
 
   return (
     <div className="folio-graph relative h-full w-full">
       <ReactFlow
+        className={theme}
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={nodeTypes}
@@ -118,9 +122,9 @@ function CanvasBody({
         onNodeDragStop={(_, node) => onMove(node.id, node.position)}
         minZoom={0.2}
         maxZoom={2}
-        style={{ background: "#191820" }}
+        style={{ background: palette.background }}
       >
-        <Background bgColor="#191820" color="#3a3845" gap={22} />
+        <Background bgColor={palette.background} color={palette.border} gap={22} />
         <Controls showInteractive={false} />
       </ReactFlow>
       <div className="absolute top-3 right-3 z-10 flex gap-2">

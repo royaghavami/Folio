@@ -105,7 +105,16 @@ export function TermPage() {
         <Link to="/dictionary" className="text-sm text-muted-foreground hover:text-foreground">Dictionary</Link>
         <span className="font-mono text-xs text-muted-foreground">{status}</span>
       </div>
-      <Input value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Term" className="read-title mt-4 h-auto border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
+      {creating ? (
+        <div className="mt-4">
+          <h1 className="read-title">New term</h1>
+          <label htmlFor="term-name" className="mt-4 block text-sm">Term name (required)</label>
+          <Input id="term-name" value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Enter a term name" required aria-describedby="term-name-help" className="mt-2" />
+          <p id="term-name-help" className="mt-2 text-sm text-muted-foreground">Enter a name to enable Create.</p>
+        </div>
+      ) : (
+        <Input aria-label="Term name" value={term} onChange={(event) => setTerm(event.target.value)} placeholder="Term" className="read-title mt-4 h-auto border-0 bg-transparent px-0 shadow-none focus-visible:ring-0" />
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         <select value={familiarity} onChange={(event) => setFamiliarity(event.target.value)} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
           {FAMILIARITY.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}

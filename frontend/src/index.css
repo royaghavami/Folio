@@ -53,6 +53,13 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-paper: var(--paper);
+    --color-note: var(--note);
+    --color-term: var(--term);
+    --color-project: var(--project);
+    --color-connection: var(--connection);
+    --color-overlay: var(--overlay);
+    --color-surface-shadow: var(--surface-shadow);
     --color-success: var(--success);
     --color-warning: var(--warning);
     --text-xs: 0.8125rem;
@@ -80,55 +87,101 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root,
-.dark {
-    /* Violet Graphite. Hex values are the source of truth; components read the semantic names. */
-    --background: #191820;
-    --foreground: #e5e2ed;
-    --card: #24232d;
-    --card-foreground: #e5e2ed;
-    --popover: #2b2936;
-    --popover-foreground: #e5e2ed;
-    --primary: #aa98dc;
-    --primary-foreground: #1c1728;
-    --secondary: #2b2936;
-    --secondary-foreground: #e5e2ed;
-    --muted: #24232d;
-    --muted-foreground: #b4b0c1;
-    --accent: #302b40;
-    --accent-foreground: #e5e2ed;
-    --destructive: #e09a9a;
-    --success: #9dbaab;
-    --warning: #d4bc92;
-    --border: #3a3845;
-    --input: #3a3845;
-    --ring: #aa98dc;
-    --chart-1: #aa98dc;
-    --chart-2: #9dbaab;
-    --chart-3: #d4bc92;
-    --chart-4: #b4b0c1;
-    --chart-5: #9692a5;
+:root {
     --radius: 0.6rem;
-    --sidebar: #16151c;
-    --sidebar-foreground: #e5e2ed;
-    --sidebar-primary: #aa98dc;
-    --sidebar-primary-foreground: #1c1728;
-    --sidebar-accent: #302b40;
-    --sidebar-accent-foreground: #e5e2ed;
-    --sidebar-border: #3a3845;
-    --sidebar-ring: #aa98dc;
     --reading-size: 18px;
     --reading-leading: 1.7;
-    --read-text: #f4efe6;
-    --read-title: #f4f0fa;
-    --read-heading: #cfc6e2;
-    --read-emphasis: #d4c6f2;
-    --read-secondary: #b7b4c6;
-    --read-link: #b4c2ee;
-    --read-quote-border: #c4b08a;
     --reading-measure: 800px;
     --transition-fast: 140ms ease;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: var(--blue);
+    --secondary: var(--sidebar);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--hover);
+    --muted-foreground: var(--text-secondary);
+    --accent: var(--hover);
+    --accent-foreground: var(--foreground);
+    --destructive: var(--red);
+    --success: var(--green);
+    --warning: var(--orange);
+    --input: var(--border);
+    --ring: var(--blue);
+    --paper: var(--blue);
+    --note: var(--purple);
+    --term: var(--teal);
+    --project: var(--green);
+    --connection: var(--yellow);
+    --chart-1: var(--paper);
+    --chart-2: var(--note);
+    --chart-3: var(--term);
+    --chart-4: var(--project);
+    --chart-5: var(--connection);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--hover);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+    --read-text: var(--foreground);
+    --read-title: var(--foreground);
+    --read-heading: var(--foreground);
+    --read-emphasis: var(--foreground);
+    --read-secondary: var(--text-secondary);
+    --read-link: var(--blue);
+    --read-quote-border: var(--connection);
+    --code-background: var(--sidebar);
+    --graph-background: var(--background);
+    --graph-edge: var(--text-muted);
+    --graph-selected: var(--foreground);
+    --graph-light: #FFFFFF;
+    --graph-label-background: var(--card);
+}
+
+:root, :root.dark {
     color-scheme: dark;
+    --background: #1E1E1E;
+    --sidebar: #252526;
+    --card: #2D2D30;
+    --hover: #38383D;
+    --foreground: #D4D4D4;
+    --text-secondary: #A0A0A0;
+    --text-muted: #808080;
+    --border: #3F3F46;
+    --blue: #569CD6;
+    --teal: #4EC9B0;
+    --green: #6A9955;
+    --purple: #C586C0;
+    --orange: #CE9178;
+    --yellow: #DCDCAA;
+    --red: #F14C4C;
+    --primary-foreground: #1E1E1E;
+    --overlay: rgb(0 0 0 / 48%);
+    --surface-shadow: rgb(0 0 0 / 30%);
+}
+
+:root.light {
+    color-scheme: light;
+    --background: #F3F3F3;
+    --sidebar: #EAEAEA;
+    --card: #FFFFFF;
+    --hover: #E8E8E8;
+    --foreground: #242424;
+    --text-secondary: #5F5F5F;
+    --text-muted: #777777;
+    --border: #D6D6D6;
+    --blue: #005FB8;
+    --teal: #008F83;
+    --green: #347A38;
+    --purple: #8752A3;
+    --orange: #B85C00;
+    --yellow: #947000;
+    --red: #C42B1C;
+    --primary-foreground: #FFFFFF;
+    --overlay: rgb(36 36 36 / 30%);
+    --surface-shadow: rgb(36 36 36 / 12%);
 }
 
 @layer base {
@@ -144,7 +197,7 @@
     font-size: 1rem;
     line-height: 1.6;
     background-image:
-      radial-gradient(980px 420px at 0% -10%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+      radial-gradient(980px 420px at 0% -10%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 60%),
       radial-gradient(720px 360px at 100% 0%, color-mix(in srgb, var(--accent) 80%, transparent), transparent 55%);
     background-attachment: fixed;
   }
@@ -341,7 +394,7 @@ textarea.read-title {
   overflow-x: auto;
   border: 1px solid color-mix(in srgb, var(--read-link) 32%, var(--border));
   border-radius: 0.6rem;
-  background: #1c1b24;
+  background: var(--code-background);
   padding: 0.9rem 1rem;
   font-size: 0.92rem;
   line-height: 1.6;
@@ -392,8 +445,8 @@ textarea.read-title {
 }
 
 .read-callout-explanation {
-  border: 1px solid #45415a;
-  background: #262430;
+  border: 1px solid var(--border);
+  background: var(--card);
 }
 
 .read-callout .reading-copy {
@@ -435,3 +488,58 @@ textarea.read-title {
     transition-duration: 0.01ms !important;
   }
 }
+/* Shared identity cues: labels and icons remain present in addition to color. */
+[data-entity="resource"] { --entity-color: var(--paper); }
+[data-entity="note"] { --entity-color: var(--note); }
+[data-entity="dictionary"], [data-entity="dictionary_entry"] { --entity-color: var(--term); }
+[data-entity="project"] { --entity-color: var(--project); }
+[data-entity="connection"] { --entity-color: var(--connection); }
+.entity-icon, .entity-label { color: var(--entity-color, var(--primary)); }
+.entity-row { border-left: 2px solid color-mix(in srgb, var(--entity-color, var(--border)) 65%, var(--border)); padding-left: 0.8rem; }
+.entity-node { border-color: var(--entity-color); background: color-mix(in srgb, var(--entity-color) 14%, var(--card)); }
+.entity-nav[aria-current="page"] { box-shadow: inset 2px 0 var(--entity-color, var(--primary)); background: color-mix(in srgb, var(--entity-color, var(--primary)) 10%, var(--sidebar)); }
+.entity-heading { border-left: 3px solid var(--entity-color, var(--primary)); padding-left: 0.7rem; }
+body, aside, header, main, input, textarea, select, button, [data-slot$="content"] {
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.markdown-body th { background: var(--sidebar); }
+.markdown-body tr:nth-child(even) { background: color-mix(in srgb, var(--card) 65%, transparent); }
+.hljs { color: var(--foreground); background: var(--code-background); }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in { color: var(--purple); }
+.hljs-string, .hljs-regexp, .hljs-template-tag { color: var(--orange); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--teal); }
+.hljs-title, .hljs-section, .hljs-attr { color: var(--blue); }
+.hljs-type, .hljs-class .hljs-title { color: var(--teal); }
+.hljs-comment, .hljs-quote { color: var(--text-secondary); font-style: italic; }
+.hljs-addition { color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
+.hljs-deletion { color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }
+.folio-graph .react-flow__attribution { background: var(--card); color: var(--text-secondary); }
+
+/* Related records retain their own identity, even inside a different entity's page. */
+a.read-link[href^="/notes"], a[href^="/notes"].text-primary { color: var(--note); }
+a.read-link[href^="/dictionary"], a[href^="/dictionary"].text-primary { color: var(--term); }
+a.read-link[href^="/projects"], a[href^="/projects"].text-primary { color: var(--project); }
+a.read-link[href^="/graph"] { color: var(--connection); }
+
+/* Keep vendor widgets under Folio's palette rather than OS appearance defaults. */
+.folio-graph .react-flow {
+  color-scheme: inherit;
+  --xy-edge-stroke: var(--graph-edge);
+  --xy-edge-stroke-selected: var(--graph-selected);
+  --xy-connectionline-stroke: var(--connection);
+  --xy-node-color: var(--foreground);
+  --xy-node-background-color: var(--card);
+  --xy-node-border: 1px solid var(--border);
+  --xy-node-boxshadow-hover: 0 1px 4px var(--surface-shadow);
+  --xy-node-boxshadow-selected: 0 0 0 2px var(--ring);
+  --xy-edge-label-background-color: var(--popover);
+  --xy-edge-label-color: var(--foreground);
+  --xy-selection-background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  --xy-selection-border: 1px dotted var(--primary);
+  --xy-controls-box-shadow: none;
+  --xy-resize-background-color: var(--primary);
+}
+:root.light .entity-label { color: color-mix(in srgb, var(--entity-color, var(--primary)) 85%, var(--foreground)); }
+:root.light a.read-link[href^="/dictionary"] { color: color-mix(in srgb, var(--term) 85%, var(--foreground)); }

@@ -24,7 +24,7 @@ export function EntityConnections({ entityType, entityId }: { entityType: string
       </div>
       <ul className="mt-3 space-y-1">
         {edges.map((edge) => (
-          <li key={edge.id} className="text-sm text-[#f4efe6]">
+          <li key={edge.id} data-entity={(edge.source === self ? edge.target : edge.source).split(":")[0]} className="entity-row text-sm text-foreground">
             {edge.label}: {edge.source === self ? edge.target_title : edge.source_title}
           </li>
         ))}

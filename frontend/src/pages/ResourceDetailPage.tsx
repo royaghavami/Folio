@@ -417,7 +417,7 @@ export function ResourceDetailPage() {
 
       {refresh && (
         <div className="fixed inset-0 z-40 flex items-end justify-center bg-background/75 p-4 backdrop-blur-sm sm:items-center">
-          <div className="max-h-[80vh] w-full max-w-lg overflow-auto rounded-lg border border-border bg-popover p-5 shadow-2xl shadow-black/30">
+          <div className="max-h-[80vh] w-full max-w-lg overflow-auto rounded-lg border border-border bg-popover p-5 shadow-2xl shadow-surface-shadow">
             <h2 className="font-serif text-2xl">Metadata proposal</h2>
             <p className="mt-1 text-xs text-muted-foreground">{refresh.providers.join(", ") || "No provider"} · fields you edited stay put</p>
             <ul className="mt-4 space-y-3">

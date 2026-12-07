@@ -4,20 +4,6 @@ export type Point = { x: number; y: number }
 export type Point3 = { x: number; y: number; z: number }
 export type Emphasis = "selected" | "near" | "dim" | "idle"
 
-const edgeColors: Record<string, string> = {
-  cites: "#c4b6e4",
-  related: "#8faf9e",
-  references: "#a9b7e0",
-  explains: "#c4b08a",
-  introduces: "#aa98dc",
-  discusses: "#9a8ec4",
-  contains: "#7f9e90",
-}
-
-export function edgeColor(relation: string) {
-  return edgeColors[relation] ?? "#8d88a0"
-}
-
 export function nodeRadius(size: number) {
   const span = Math.min(1, Math.max(0, (size - 34) / 44))
   return 0.32 + span * 0.42

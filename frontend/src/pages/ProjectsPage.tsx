@@ -71,7 +71,7 @@ function ProjectBlock({
   const [resourceId, setResourceId] = useState("")
   const members = resources.filter((resource) => project.resource_ids.includes(resource.id))
   return (
-    <section className="border-t border-border pt-4">
+    <section data-entity="project" className="entity-row border-t border-border pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 className="font-serif text-2xl">{project.name}</h2>

@@ -43,11 +43,11 @@ export function GraphPanel({
   const neighbors = edges.filter((item) => item.source === node.id || item.target === node.id)
   return (
     <aside className="w-full overflow-auto border-t border-border bg-card/80 p-4 lg:w-80 lg:border-t-0 lg:border-l">
-      <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">{kindLabel(node.entity_type)}</p>
+      <p data-entity={node.entity_type} className="entity-label font-mono text-xs tracking-[0.14em] uppercase">{kindLabel(node.entity_type)}</p>
       <h2 className="read-title mt-2 text-[1.7rem]">{node.title}</h2>
       {node.subtitle && <p className="read-secondary mt-2">{node.subtitle}</p>}
       {node.entity_type === "resource" && (
-        <p className="mt-3 text-sm text-[#f4efe6]">
+        <p className="mt-3 text-sm text-foreground">
           {node.year_known ? node.year : "Year unknown"}
           {" · "}
           {node.citation_known ? `${node.citation_count} citations` : "Citation count unknown"}
@@ -55,13 +55,13 @@ export function GraphPanel({
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link to={node.href} className="read-link text-sm">Open record</Link>
-        <button type="button" className="text-sm text-[#b4c2ee]" onClick={onFocus}>Focus neighborhood</button>
+        <button type="button" className="text-sm text-primary" onClick={onFocus}>Focus neighborhood</button>
         {focused && <button type="button" className="text-sm text-muted-foreground" onClick={onClearFocus}>Whole graph</button>}
       </div>
       <h3 className="read-kicker mt-5">Direct relationships</h3>
       <ul className="mt-2 space-y-2">
         {neighbors.map((item) => (
-          <li key={item.id} className="text-sm text-[#f4efe6]">
+          <li key={item.id} className="text-sm text-foreground">
             {item.label}: {item.source === node.id ? item.target_title : item.source_title}
           </li>
         ))}
@@ -88,9 +88,9 @@ function EdgePanel({
     <aside className="w-full overflow-auto border-t border-border bg-card/80 p-4 lg:w-80 lg:border-t-0 lg:border-l">
       <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">Relationship</p>
       <h2 className="read-heading mt-2">{edge.label}</h2>
-      <p className="mt-3 text-sm text-[#f4efe6]">{edge.source_title}</p>
+      <p className="mt-3 text-sm text-foreground">{edge.source_title}</p>
       <p className="text-sm text-muted-foreground">{edge.directed ? "points to" : "is stored toward"}</p>
-      <p className="text-sm text-[#f4efe6]">{edge.target_title}</p>
+      <p className="text-sm text-foreground">{edge.target_title}</p>
       {edge.editable ? (
         <form className="mt-4 space-y-2" onSubmit={(event) => { event.preventDefault(); void onUpdate(description, reference) }}>
           <label className="block text-sm">Context

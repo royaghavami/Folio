@@ -2,15 +2,9 @@ import { OrbitControls, RoundedBox } from "@react-three/drei"
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
 import * as THREE from "three"
-import { edgeColor, edgeEmphasis, emphasisFor, frameCamera, nodeRadius, type Point3 } from "@/lib/graph"
+import { edgeEmphasis, emphasisFor, frameCamera, nodeRadius, type Point3 } from "@/lib/graph"
+import { useGraphPalette } from "@/lib/theme"
 import type { GraphEdge, GraphNode } from "@/types"
-
-const tones: Record<string, string> = {
-  resource: "#6e5cae",
-  note: "#8a7350",
-  dictionary_entry: "#6d7eae",
-  project: "#5d8574",
-}
 
 export function GraphScene({
   nodes,
@@ -33,6 +27,7 @@ export function GraphScene({
   onSelectEdge: (id: string | null) => void
   onMove: (id: string, position: Point3) => void
 }) {
+  const palette = useGraphPalette()
   const [hover, setHover] = useState<string | null>(null)
   const director = useRef<Director | null>(null)
   const hoveredNode = nodes.find((node) => node.id === hover)
@@ -50,11 +45,11 @@ export function GraphScene({
           onSelectEdge(null)
         }}
       >
-        <color attach="background" args={["#191820"]} />
-        <hemisphereLight args={["#d9d2ee", "#191820", 0.5]} />
+        <color attach="background" args={[palette.background]} />
+        <hemisphereLight args={[palette.light, palette.background, 0.5]} />
         <ambientLight intensity={0.35} />
         <directionalLight position={[7, 11, 6]} intensity={1.15} />
-        <directionalLight position={[-6, -3, -5]} intensity={0.22} color="#cfc6e2" />
+        <directionalLight position={[-6, -3, -5]} intensity={0.22} color={palette.light} />
         <SceneContents
           nodes={nodes}
           edges={edges}
@@ -90,7 +85,7 @@ export function GraphScene({
         </button>
       </div>
       {(hoveredNode || hoveredEdge) && (
-        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-sm rounded-md border border-border bg-popover/95 px-3 py-2 text-sm text-[#f4f0fa]">
+        <div className="pointer-events-none absolute top-3 left-3 z-10 max-w-sm rounded-md border border-border bg-popover/95 px-3 py-2 text-sm text-foreground">
           {hoveredNode ? hoveredNode.title : `${hoveredEdge?.label}: ${hoveredEdge?.source_title} → ${hoveredEdge?.target_title}`}
         </div>
       )}
@@ -252,6 +247,7 @@ function NodeMesh({
   onMove: (id: string, position: Point3) => void
   onHover: (id: string | null) => void
 }) {
+  const palette = useGraphPalette()
   const controls = useThree((state) => state.controls) as { enabled?: boolean } | null
   const dragging = useRef(false)
   const moved = useRef(false)
@@ -260,7 +256,7 @@ function NodeMesh({
   const offset = useRef(new THREE.Vector3())
   const radius = node.entity_type === "resource" ? nodeRadius(node.size) : 0.42
   const opacity = emphasis === "dim" ? Math.min(node.opacity, 0.22) : node.opacity
-  const color = emphasis === "selected" ? "#d9d0f2" : tones[node.entity_type] ?? tones.resource
+  const color = palette.nodes[node.entity_type] ?? palette.nodes.resource
 
   function pointerDown(event: ThreeEvent<PointerEvent>) {
     event.stopPropagation()
@@ -291,7 +287,7 @@ function NodeMesh({
   }
 
   return (
-    <group position={[position.x, position.y, position.z]}>
+    <group position={[position.x, position.y, position.z]} scale={emphasis === "selected" ? 1.16 : 1}>
       <NodeBody
         type={node.entity_type}
         radius={radius}
@@ -313,7 +309,8 @@ function NodeMesh({
 }
 
 function LabelSprite({ text }: { text: string }) {
-  const texture = useMemo(() => drawLabel(text), [text])
+  const palette = useGraphPalette()
+  const texture = useMemo(() => drawLabel(text, palette.text, palette.labelBackground), [text, palette.text, palette.labelBackground])
   const sprite = useRef<THREE.Sprite>(null)
   const camera = useThree((state) => state.camera)
   const up = useMemo(() => new THREE.Vector3(), [])
@@ -324,20 +321,19 @@ function LabelSprite({ text }: { text: string }) {
     sprite.current.position.copy(up.multiplyScalar(0.4))
   })
   return (
-    <sprite ref={sprite} scale={[0.22, 0.07, 1]} renderOrder={10}>
-      <spriteMaterial map={texture} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} />
+    <sprite ref={sprite} scale={[0.28, 0.08, 1]} renderOrder={10}>
+      <spriteMaterial map={texture} transparent depthTest={false} depthWrite={false} sizeAttenuation={false} toneMapped={false} />
     </sprite>
   )
 }
 
-function drawLabel(text: string) {
+function drawLabel(text: string, color: string, background: string) {
   const canvas = document.createElement("canvas")
   canvas.width = 512
   canvas.height = 128
   const context = canvas.getContext("2d")
   if (context) {
     context.font = "500 36px Outfit, sans-serif"
-    context.fillStyle = "#f4f0fa"
     context.textAlign = "center"
     context.textBaseline = "middle"
     const lines: string[] = []
@@ -354,6 +350,15 @@ function drawLabel(text: string) {
     if (line) lines.push(line)
     const shown = lines.slice(0, 2)
     const start = 64 - ((shown.length - 1) * 40) / 2
+    const width = Math.min(512, Math.max(...shown.map((row) => context.measureText(row).width), 1) + 24)
+    const height = shown.length * 40 + 16
+    context.fillStyle = background
+    context.globalAlpha = 0.94
+    context.beginPath()
+    context.roundRect((512 - width) / 2, (128 - height) / 2, width, height, 12)
+    context.fill()
+    context.globalAlpha = 1
+    context.fillStyle = color
     shown.forEach((row, index) => context.fillText(row, 256, start + index * 40))
   }
   const texture = new THREE.CanvasTexture(canvas)
@@ -382,7 +387,7 @@ function NodeBody({
       opacity={opacity}
       roughness={0.68}
       metalness={0.06}
-      emissive={selected ? "#aa98dc" : "#000000"}
+      emissive={color}
       emissiveIntensity={selected ? 0.16 : 0}
     />
   )
@@ -418,6 +423,7 @@ function EdgeMesh({
   onSelect: () => void
   onHover: (id: string | null) => void
 }) {
+  const palette = useGraphPalette()
   const pose = useMemo(() => orient(from, to), [from.x, from.y, from.z, to.x, to.y, to.z])
   const radius = emphasis === "selected" ? 0.045 : 0.02
   const opacity = emphasis === "dim" ? 0.12 : emphasis === "selected" ? 0.95 : 0.62
@@ -441,12 +447,12 @@ function EdgeMesh({
       </mesh>
       <mesh position={pose.mid} quaternion={pose.quaternion}>
         <cylinderGeometry args={[radius, radius, pose.length, 6]} />
-        <meshStandardMaterial color={edgeColor(edge.relation_type)} transparent opacity={opacity} roughness={0.55} />
+        <meshStandardMaterial color={emphasis === "selected" ? palette.connection : palette.edge} transparent opacity={opacity} roughness={0.55} />
       </mesh>
       {edge.directed && (
         <mesh position={pose.arrow} quaternion={pose.quaternion}>
           <coneGeometry args={[0.07, 0.18, 8]} />
-          <meshStandardMaterial color={edgeColor(edge.relation_type)} transparent opacity={opacity} roughness={0.5} />
+          <meshStandardMaterial color={emphasis === "selected" ? palette.connection : palette.edge} transparent opacity={opacity} roughness={0.5} />
         </mesh>
       )}
     </group>

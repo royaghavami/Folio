@@ -12,13 +12,6 @@ export type ResearchNodeData = {
 
 type ResearchFlowNode = Node<ResearchNodeData, "research">
 
-const tones: Record<string, string> = {
-  resource: "border-[#aa98dc] bg-[#342d4d]",
-  note: "border-[#c4b08a] bg-[#3a3428]",
-  dictionary_entry: "border-[#b4c2ee] bg-[#2c3148]",
-  project: "border-[#9dbaab] bg-[#24332e]",
-}
-
 const icons = {
   resource: FileText,
   note: NotebookPen,
@@ -32,9 +25,9 @@ export function ResearchNode({ data }: NodeProps<ResearchFlowNode>) {
   const selected = data.emphasis === "selected"
   const diamond = data.shape === "diamond"
   return (
-    <div className="flex w-44 flex-col items-center" style={{ opacity: dim ? 0.22 : data.opacity }} title={data.title}>
+    <div data-entity={data.entityType} className="flex w-44 flex-col items-center" style={{ opacity: dim ? 0.22 : data.opacity }} title={data.title}>
       <div
-        className={`relative flex items-center justify-center border ${tones[data.entityType] ?? tones.resource} ${selected ? "ring-2 ring-[#f4f0fa]" : ""}`}
+        className={`relative flex items-center justify-center border entity-node ${selected ? "ring-2 ring-foreground" : ""}`}
         style={{
           width: data.size,
           height: data.size,
@@ -43,11 +36,11 @@ export function ResearchNode({ data }: NodeProps<ResearchFlowNode>) {
         }}
       >
         <Handle type="target" position={Position.Left} className="!bg-transparent !border-0" />
-        {!diamond && <Icon className="size-4 text-[#f4f0fa]" aria-hidden />}
-        {diamond && <Icon className="size-4 text-[#f4f0fa]" aria-hidden />}
+        {!diamond && <Icon className="entity-icon size-4" aria-hidden />}
+        {diamond && <Icon className="entity-icon size-4" aria-hidden />}
         <Handle type="source" position={Position.Right} className="!bg-transparent !border-0" />
       </div>
-      <div className="mt-1 w-full text-center font-sans text-[13px] leading-snug font-medium text-[#f4f0fa]">
+      <div className="mt-1 w-full text-center font-sans text-[13px] leading-snug font-medium text-foreground">
         <span className="line-clamp-3">{data.title}</span>
       </div>
     </div>

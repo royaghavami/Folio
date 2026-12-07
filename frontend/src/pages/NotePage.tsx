@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { EntityConnections } from "@/components/graph/EntityConnections"
 import { QuickCapture } from "@/components/knowledge/QuickCapture"
+import { NoteImages } from "@/components/knowledge/NoteImages"
 import { MarkdownEditor } from "@/components/markdown/MarkdownEditor"
 import { Button } from "@/components/ui/button"
 import { api, ApiError } from "@/lib/api"
@@ -26,6 +27,7 @@ export function NotePage() {
   const creating = !noteId || noteId === "new"
   const [title, setTitle] = useState("")
   const [body, setBody] = useState("")
+  const [uploadingImages, setUploadingImages] = useState(false)
   const [noteType, setNoteType] = useState("general")
   const [pinned, setPinned] = useState(false)
   const [archived, setArchived] = useState(false)
@@ -180,7 +182,7 @@ export function NotePage() {
           <input type="checkbox" className="size-4" checked={archived} onChange={(event) => setArchived(event.target.checked)} /> Archive
         </label>
         {creating ? (
-          <Button size="sm" onClick={() => void create()} disabled={!title.trim()}>Create note</Button>
+          <Button size="sm" onClick={() => void create()} disabled={!title.trim() || uploadingImages}>{uploadingImages ? "Uploading images…" : "Create note"}</Button>
         ) : (
           <Button size="sm" variant="outline" onClick={() => {
             if (!idRef.current) return
@@ -205,6 +207,7 @@ export function NotePage() {
           )
         })}
       </div>
+      <NoteImages body={body} setBody={setBody} uploading={uploadingImages} setUploading={setUploadingImages} />
       <div className="mt-5">
         <MarkdownEditor value={body} onChange={setBody} onSelection={setSelection} />
       </div>

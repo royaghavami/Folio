@@ -10,7 +10,7 @@ export function ResourceRow({
   onStatus?: (status: ResourceSummary["reading_status"]) => void
 }) {
   return (
-    <article className="group grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border/70 py-3.5 last:border-b-0">
+    <article data-entity="resource" className="entity-row group grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border/70 py-3.5 last:border-b-0">
       <div className="min-w-0">
         <Link to={`/library/${resource.id}`} className="block">
           <h3 className="read-list-title truncate text-lg">

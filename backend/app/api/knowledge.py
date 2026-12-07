@@ -1,5 +1,8 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
+from app.errors import AppError
+from app.services.note_images import MAX_IMAGE_BYTES, image_file, save_image
 
 from app.schemas import (
     DictionaryDetail,
@@ -25,6 +28,22 @@ from app.services.knowledge import (
 )
 
 router = APIRouter(prefix="/api")
+
+
+@router.post("/note-images")
+def upload_note_image(request: Request, file: UploadFile = File(...)) -> dict:
+    limit = min(MAX_IMAGE_BYTES, request.app.state.settings.max_upload_bytes)
+    payload = file.file.read(limit + 1)
+    if len(payload) > limit:
+        raise AppError("That image is too large (maximum 10 MB).", status_code=413, code="file_too_large")
+    name = save_image(request.app.state.settings, payload)
+    return {"url": f"/api/note-images/{name}", "filename": file.filename or "Figure"}
+
+
+@router.get("/note-images/{name}")
+def get_note_image(name: str, request: Request) -> FileResponse:
+    path, media_type = image_file(request.app.state.settings, name)
+    return FileResponse(path, media_type=media_type, headers={"X-Content-Type-Options": "nosniff"})
 
 
 def get_db(request: Request):

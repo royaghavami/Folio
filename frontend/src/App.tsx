@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from "react"
+import { ThemeProvider } from "@/lib/theme"
 import { BrowserRouter, Link, Route, Routes } from "react-router"
 import { AppShell } from "@/components/shell/AppShell"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -18,7 +19,7 @@ import { TermPage } from "@/pages/TermPage"
 
 export default function App() {
   return (
-    <TooltipProvider>
+    <ThemeProvider><TooltipProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<PageBoundary><AppShell /></PageBoundary>}>
@@ -38,7 +39,7 @@ export default function App() {
         </Routes>
       </BrowserRouter>
       <Toaster />
-    </TooltipProvider>
+    </TooltipProvider></ThemeProvider>
   )
 }
 

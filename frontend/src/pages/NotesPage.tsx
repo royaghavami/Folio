@@ -84,7 +84,7 @@ export function NotesPage() {
       )}
       <ul className="mt-6 divide-y divide-border/70">
         {items.map((note) => (
-          <li key={note.id} className="py-4">
+          <li key={note.id} data-entity="note" className="entity-row py-4">
             <div className="flex items-baseline justify-between gap-3">
               <Link to={`/notes/${note.id}`} className="read-list-title text-2xl">
                 {note.pinned ? "Pinned · " : ""}{note.title}

@@ -57,6 +57,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  uploadNoteImage: (file: File) => {
+    const body = new FormData()
+    body.append("file", file)
+    return request<{ url: string; filename: string }>("/api/note-images", { method: "POST", body })
+  },
   health: () => request<{ status: string; library_roots: string[] }>("/api/health"),
   dashboard: () => request<Dashboard>("/api/dashboard"),
   resources: (params: Record<string, string | number | undefined>) => {

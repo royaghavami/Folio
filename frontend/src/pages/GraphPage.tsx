@@ -1,3 +1,4 @@
+import { EntityIndicator } from "@/components/knowledge/EntityIndicator"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
@@ -196,7 +197,7 @@ export function GraphPage() {
         {relationChoices.map((value) => (
           <FilterChip key={value} on={relationTypes.includes(value)} label={value} onClick={() => setRelationTypes(toggle(relationTypes, value))} />
         ))}
-        {active && <button type="button" className="text-sm text-[#b4c2ee]" onClick={clearFilters}>Clear filters</button>}
+        {active && <button type="button" className="text-sm text-primary" onClick={clearFilters}>Clear filters</button>}
         <button type="button" className={view === "3d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("3d")}>Spatial</button>
         <button type="button" className={view === "2d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("2d")}>Flat</button>
         <p className="basis-full text-xs leading-relaxed text-muted-foreground">
@@ -206,6 +207,7 @@ export function GraphPage() {
       {error && <p className="px-4 py-2 text-sm text-destructive">{error}</p>}
       {loading && <p className="px-4 py-2 text-sm text-muted-foreground">Loading the graph…</p>}
       {data.truncated && <p className="px-4 py-1 text-xs text-muted-foreground">Showing the first 500 records. Focus a node to narrow it.</p>}
+      <div className="flex flex-wrap gap-4 border-y border-border px-4 py-2" aria-label="Graph legend">{["resource", "note", "dictionary_entry", "project"].map((type) => <EntityIndicator key={type} type={type} />)}</div>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="min-h-80 min-w-0 flex-1">
           {view === "3d" ? (

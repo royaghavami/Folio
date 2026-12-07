@@ -1,3 +1,4 @@
+import { EntityIndicator } from "@/components/knowledge/EntityIndicator"
 import { Menu, Search } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Outlet, useLocation, useNavigate } from "react-router"
@@ -12,6 +13,8 @@ import { api } from "@/lib/api"
 export function AppShell() {
   const navigate = useNavigate()
   const location = useLocation()
+  const section = location.pathname.split("/")[1]
+  const entity = ({ library: "resource", notes: "note", dictionary: "dictionary_entry", projects: "project", graph: "connection" } as Record<string, string>)[section]
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const [capture, setCapture] = useState<"note" | "term" | null>(null)
@@ -61,7 +64,7 @@ export function AppShell() {
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card/80 px-3 text-left text-sm text-muted-foreground shadow-[inset_0_1px_0_0_color-mix(in_srgb,white_6%,transparent)] transition-colors duration-150 hover:border-primary/50 hover:text-foreground md:max-w-xl"
+            className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card/80 px-3 text-left text-sm text-muted-foreground shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--foreground)_6%,transparent)] transition-colors duration-150 hover:border-primary/50 hover:text-foreground md:max-w-xl"
           >
             <Search className="size-4 shrink-0" />
             <span className="truncate">Search papers, authors, notes…</span>
@@ -86,6 +89,7 @@ export function AppShell() {
           </div>
         )}
         <main className={location.pathname === "/graph" ? "min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8" : "mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8"}>
+          {entity && section !== "graph" && <div className="mb-3"><EntityIndicator type={entity} /></div>}
           <Outlet />
         </main>
       </div>

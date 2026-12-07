@@ -203,9 +203,9 @@ The user can still save. Folio does not silently merge.
 
 ### Client
 
-Persistent sidebar, command palette (`Ctrl/Cmd+K`), Violet Graphite theme, dense library list, resource page with immediate reading-status changes and an optional reading view, collection tree with drag-and-drop membership, project list, and search results that name the entity type. Undo for collection membership is a toast that calls the inverse request. Colors and type sizes live in `frontend/src/index.css`.
+Persistent sidebar, command palette (`Ctrl/Cmd+K`), global VS Code-inspired Dark and Light themes, dense library list, resource page with immediate reading-status changes and an optional reading view, collection tree with drag-and-drop membership, project list, and search results that name the entity type. Undo for collection membership is a toast that calls the inverse request. Colors and type sizes live in `frontend/src/index.css`.
 
-Dictionary, notes, and the knowledge graph are absent from navigation until they work.
+Dictionary, notes, and the knowledge graph are available in navigation with consistent entity colors in both themes.
 
 ### Backup
 
@@ -247,3 +247,11 @@ Deeper keyboard shortcuts, in-app restore with a dry run, performance, broader t
 ## Phase 1 acceptance
 
 The application starts locally, keeps data across restarts, retrieves metadata for a DOI or URL, stores an uploaded or referenced PDF, opens a registered file, searches by title, supports collections and tags including multi-collection membership and drag-and-drop, edits resource fields, changes reading status, and writes a database backup.
+
+## Global appearance — completed 2026-12-07
+
+Dark and Light are the only appearance modes. Dark is the first-run default. The sidebar Appearance selector is available in desktop navigation and the mobile navigation sheet; there is no separate Settings route. `folio.appearance` in localStorage persists the choice and synchronizes other tabs. A bootstrap script applies the preference before the first paint. `ThemeProvider` wraps the router, tooltips, and notifications and updates the document root immediately without reloading.
+
+The palettes and semantic aliases live in `frontend/src/index.css` (Tailwind v4's CSS-first configuration). Papers are blue, notes purple, terms teal, projects green, and connections yellow. Semantic indicators retain text and icons; rows and navigation use thin accents and restrained tints. Source Serif 4 reading typography and adjustable reading dimensions remain unchanged. Both graph implementations consume root tokens; WebGL and canvas resolve the CSS colors through `useGraphPalette`, including rebuilding label textures on theme changes. Vendor graph defaults and Markdown syntax highlighting now use Folio tokens.
+
+Acceptance checks: both modes inspected across dashboard, library and paper detail/reading view, notes and note editor, dictionary and term editor, collections, projects, search, and both graph views. Create forms, command palette, quick capture, Markdown/code/table preview, navigation, and refresh persistence checked. Provider tests cover portals, remount persistence, cross-tab synchronization, invalid settings, and blocked storage. No theme-specific color literals remain in application TS/TSX components. Uploaded images/PDF contents and the static favicon are intentionally not recolored. Dense spatial graph labels can still overlap; hover and the detail panel provide the full title.

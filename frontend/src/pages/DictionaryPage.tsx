@@ -96,7 +96,7 @@ export function DictionaryPage() {
       )}
       <ul className="mt-4 divide-y divide-border/70">
         {items.map((item) => (
-          <li key={item.id} className="py-3">
+          <li key={item.id} data-entity="dictionary_entry" className="entity-row py-3">
             <div className="flex items-baseline justify-between gap-3">
               <Link to={`/dictionary/${item.id}`} className="read-list-title text-2xl">{item.term}</Link>
               <span className="shrink-0 text-xs text-muted-foreground">

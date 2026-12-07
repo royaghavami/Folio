@@ -70,8 +70,8 @@ export function SearchPage() {
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       <ul className="mt-8">
         {hits.map((hit) => (
-          <li key={hit.entity_id} className="border-b border-border/70 py-4">
-            <div className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
+          <li key={hit.entity_id} data-entity={hit.entity_type} className="entity-row border-b border-border/70 py-4">
+            <div className="entity-label font-mono text-xs tracking-[0.12em] uppercase">
               {entityKind(hit.entity_type)}{hit.resource_type ? ` · ${typeLabel(hit.resource_type)}` : ""}{hit.reading_status ? ` · ${statusLabel(hit.reading_status)}` : ""}
             </div>
             <Link to={entityPath(hit.entity_type, hit.entity_id)} className="read-list-title mt-1 block text-2xl">{hit.title}</Link>
