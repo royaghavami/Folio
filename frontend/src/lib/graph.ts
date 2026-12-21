@@ -92,7 +92,7 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
       const dy = b.y - a.y
       const dz = b.z - a.z
       const dist = Math.max(0.05, Math.hypot(dx, dy, dz))
-      const pull = (dist - 4.8) * 0.035
+      const pull = (dist - 6.0) * 0.03
       const ux = (dx / dist) * pull
       const uy = (dy / dist) * pull
       const uz = (dz / dist) * pull
@@ -119,8 +119,8 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
         const dy = a.y - b.y
         const dz = a.z - b.z
         const dist = Math.hypot(dx, dy, dz) || 0.05
-        if (dist >= 3.6) continue
-        const shift = (3.6 - dist) / 2
+        if (dist >= 5.1) continue
+        const shift = (5.1 - dist) / 2
         const ux = (dx / dist) * shift
         const uy = (dy / dist) * shift
         const uz = (dz / dist) * shift
@@ -143,7 +143,7 @@ export function frameCamera(points: Point3[]) {
   target.z /= points.length
   let radius = 1.2
   for (const point of points) radius = Math.max(radius, Math.hypot(point.x - target.x, point.y - target.y, point.z - target.z))
-  const distance = radius * 1.85 + 2.6
+  const distance = radius * 2.35 + 3.8
   return {
     target,
     position: { x: target.x + distance * 0.32, y: target.y + distance * 0.72, z: target.z + distance * 0.72 },
@@ -172,8 +172,9 @@ export function labelVisible(
 export function labelOffset(id: string) {
   let hash = 2166136261
   for (let index = 0; index < id.length; index += 1) hash = Math.imul(hash ^ id.charCodeAt(index), 16777619)
-  const lane = (hash >>> 0) % 3
-  return 0.52 + lane * 0.22
+  const lane = (hash >>> 0) % 4
+  const above = lane % 2 === 0
+  return { lift: (above ? 1 : -1) * (0.78 + (lane >> 1) * 0.22), shift: (lane - 1.5) * 0.22 }
 }
 
 export function emphasisFor(nodeId: string, edges: GraphEdge[], selectedNode: string | null, selectedEdge: string | null): Emphasis {

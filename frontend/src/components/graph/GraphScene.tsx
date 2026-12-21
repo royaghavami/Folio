@@ -322,16 +322,18 @@ function NodeMesh({
 
 function LabelSprite({ id, text, emphasis }: { id: string; text: string; emphasis: "selected" | "near" | "dim" | "idle" }) {
   const palette = useGraphPalette()
-  const texture = useMemo(() => drawLabel(text, palette.text, palette.labelBackground), [text, palette.text, palette.labelBackground])
+  const texture = useMemo(() => drawLabel(shortLabel(text), palette.text, palette.labelBackground), [text, palette.text, palette.labelBackground])
   const sprite = useRef<THREE.Sprite>(null)
   const camera = useThree((state) => state.camera)
   const up = useMemo(() => new THREE.Vector3(), [])
-  const lift = labelOffset(id)
+  const offset = labelOffset(id)
+  const right = useMemo(() => new THREE.Vector3(), [])
   useEffect(() => () => texture.dispose(), [texture])
   useFrame(() => {
     if (!sprite.current) return
     up.set(0, 1, 0).applyQuaternion(camera.quaternion)
-    sprite.current.position.copy(up.multiplyScalar(lift))
+    right.set(1, 0, 0).applyQuaternion(camera.quaternion)
+    sprite.current.position.copy(up.multiplyScalar(offset.lift)).add(right.multiplyScalar(offset.shift))
   })
   const scale: [number, number, number] = emphasis === "selected" ? [0.32, 0.09, 1] : [0.26, 0.074, 1]
   return (
@@ -339,6 +341,12 @@ function LabelSprite({ id, text, emphasis }: { id: string; text: string; emphasi
       <spriteMaterial map={texture} transparent opacity={emphasis === "dim" ? 0.45 : 1} depthTest={false} depthWrite={false} sizeAttenuation={false} toneMapped={false} />
     </sprite>
   )
+}
+
+function shortLabel(text: string) {
+  const trimmed = text.trim()
+  if (trimmed.length <= 42) return trimmed
+  return `${trimmed.slice(0, 40).trim()}…`
 }
 
 function drawLabel(text: string, color: string, background: string) {
