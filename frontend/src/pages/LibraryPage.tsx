@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { ResourceRow } from "@/components/library/ResourceRow"
 import { api, ApiError } from "@/lib/api"
@@ -107,9 +107,10 @@ export function LibraryPage() {
       <div className="mt-6">
         {error && <p className="text-sm text-destructive">{error}</p>}
         {!error && !loading && items.length === 0 && (
-          <p className="border-t border-border py-8 text-sm text-muted-foreground">
-            Nothing is here yet. Add a paper from a DOI, a URL, a PDF, or a file already on this computer.
-          </p>
+          <div className="border-t border-border py-8 text-sm text-muted-foreground">
+            <p>Nothing is here yet. Add a paper from a DOI, a URL, a PDF, or a file already on this computer. Fetched metadata stays a suggestion until you save it.</p>
+            <p className="mt-3"><Link to="/library/new" className="text-primary hover:underline">Add a resource</Link></p>
+          </div>
         )}
         {items.map((resource) => (
           <ResourceRow key={resource.id} resource={resource} onStatus={(next) => void changeStatus(resource, next)} />
@@ -124,6 +125,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={
         active
           ? "rounded-full bg-primary/15 px-2.5 py-1 text-xs text-primary"

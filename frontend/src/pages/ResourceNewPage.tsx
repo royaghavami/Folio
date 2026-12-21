@@ -130,7 +130,7 @@ export function ResourceNewPage() {
       <p className="font-mono text-xs tracking-[0.16em] text-muted-foreground uppercase">New reference</p>
       <h1 className="mt-2 font-serif text-4xl tracking-tight">Add to the library</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Fetched fields stay labeled with their source. Edit anything before it is saved. Nothing is written until you confirm.
+        Start with a DOI or URL when you have one. Fetched fields stay labeled with their source. Edit anything before it is saved. Nothing is written until you confirm. After saving, you can mark the reading status, write a linked note, and attach the terms the paper uses.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-1">
@@ -144,6 +144,7 @@ export function ResourceNewPage() {
               setError(null)
               if (item.id === "manual") setDraft(emptyDraft())
             }}
+            aria-pressed={mode === item.id}
             className={mode === item.id ? "rounded-md bg-primary/15 px-3 py-1.5 text-sm text-primary" : "rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground"}
           >
             {item.label}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { edgeEmphasis, emphasisFor, frameCamera, nodeRadius, placeNodes, placeNodes3d, relationsFor } from "@/lib/graph"
+import { edgeEmphasis, emphasisFor, frameCamera, labelVisible, nodeRadius, placeNodes, placeNodes3d, relationsFor } from "@/lib/graph"
 import type { GraphEdge, GraphNode } from "@/types"
 
 const paper = (id: string, title: string): GraphNode => ({
@@ -78,5 +78,15 @@ describe("graph interaction", () => {
     expect(relationsFor("resource").map((item) => item.relation)).toContain("cites")
     expect(relationsFor("note").some((item) => item.relation === "explains")).toBe(true)
     expect(relationsFor("project").every((item) => item.relation === "contains")).toBe(true)
+  })
+
+  it("keeps labels available when a crowded graph hides the idle titles", () => {
+    expect(labelVisible("resource:a", "idle", null, 8, false)).toBe(true)
+    expect(labelVisible("resource:a", "idle", null, 24, false)).toBe(false)
+    expect(labelVisible("resource:a", "idle", "resource:a", 24, false)).toBe(true)
+    expect(labelVisible("resource:a", "selected", null, 24, false)).toBe(true)
+    expect(labelVisible("resource:b", "near", null, 24, false)).toBe(true)
+    expect(labelVisible("resource:c", "dim", null, 24, false)).toBe(false)
+    expect(labelVisible("resource:c", "dim", null, 24, true)).toBe(true)
   })
 })

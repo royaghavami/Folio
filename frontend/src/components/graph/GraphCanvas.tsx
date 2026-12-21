@@ -10,7 +10,7 @@ import {
 } from "@xyflow/react"
 import { useEffect, useMemo, useRef } from "react"
 import { ResearchNode, type ResearchNodeData } from "@/components/graph/ResearchNode"
-import { edgeEmphasis, emphasisFor } from "@/lib/graph"
+import { edgeEmphasis, emphasisFor, labelVisible } from "@/lib/graph"
 import { useTheme, useGraphPalette } from "@/lib/theme"
 import type { GraphEdge, GraphNode } from "@/types"
 import "@xyflow/react/dist/style.css"
@@ -23,6 +23,7 @@ export function GraphCanvas(props: {
   positions: Record<string, { x: number; y: number }>
   selectedNode: string | null
   selectedEdge: string | null
+  showAllLabels: boolean
   onSelectNode: (id: string | null) => void
   onSelectEdge: (id: string | null) => void
   onMove: (id: string, position: { x: number; y: number }) => void
@@ -40,6 +41,7 @@ function CanvasBody({
   positions,
   selectedNode,
   selectedEdge,
+  showAllLabels,
   onSelectNode,
   onSelectEdge,
   onMove,
@@ -49,6 +51,7 @@ function CanvasBody({
   positions: Record<string, { x: number; y: number }>
   selectedNode: string | null
   selectedEdge: string | null
+  showAllLabels: boolean
   onSelectNode: (id: string | null) => void
   onSelectEdge: (id: string | null) => void
   onMove: (id: string, position: { x: number; y: number }) => void
@@ -75,10 +78,11 @@ function CanvasBody({
           size: node.size,
           opacity: node.opacity,
           emphasis: emphasisFor(node.id, edges, selectedNode, selectedEdge),
+          showLabel: labelVisible(node.id, emphasisFor(node.id, edges, selectedNode, selectedEdge), null, nodes.length, showAllLabels),
         },
         style: { width: 176, background: "transparent", border: "none" },
       })),
-    [nodes, edges, positions, selectedNode, selectedEdge],
+    [nodes, edges, positions, selectedNode, selectedEdge, showAllLabels],
   )
   const flowEdges = useMemo<Edge[]>(
     () =>

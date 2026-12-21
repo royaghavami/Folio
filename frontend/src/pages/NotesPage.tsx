@@ -56,6 +56,7 @@ export function NotesPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search titles and text"
+          aria-label="Search notes"
           className="h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring sm:flex-1"
         />
         <select value={noteType} onChange={(event) => setNoteType(event.target.value)} className="h-10 rounded-md border border-input bg-transparent px-2 text-sm">
@@ -78,9 +79,14 @@ export function NotesPage() {
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       {loading && <p className="mt-8 text-sm text-muted-foreground">Loading notes…</p>}
       {!loading && items.length === 0 && !error && (
-        <p className="mt-8 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Notes stand on their own. One note can point at several papers, so you do not have to copy it into each record.
-        </p>
+        <div className="mt-8 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          <p>Notes stand on their own. One note can point at several papers, so you do not have to copy it into each record.</p>
+          <p className="mt-3">
+            <Link to="/notes/new" className="text-primary hover:underline">Write the first note</Link>
+            {" · "}
+            <Link to="/library/new" className="text-primary hover:underline">Add a paper to link</Link>
+          </p>
+        </div>
       )}
       <ul className="mt-6 divide-y divide-border/70">
         {items.map((note) => (

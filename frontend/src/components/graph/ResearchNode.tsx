@@ -8,6 +8,7 @@ export type ResearchNodeData = {
   size: number
   opacity: number
   emphasis: "selected" | "near" | "dim" | "idle"
+  showLabel: boolean
 }
 
 type ResearchFlowNode = Node<ResearchNodeData, "research">
@@ -40,9 +41,11 @@ export function ResearchNode({ data }: NodeProps<ResearchFlowNode>) {
         {diamond && <Icon className="entity-icon size-4" aria-hidden />}
         <Handle type="source" position={Position.Right} className="!bg-transparent !border-0" />
       </div>
-      <div className="mt-1 w-full text-center font-sans text-[13px] leading-snug font-medium text-foreground">
-        <span className="line-clamp-3">{data.title}</span>
-      </div>
+      {data.showLabel && (
+        <div className="mt-1 w-full text-center font-sans text-[13px] leading-snug font-medium text-foreground">
+          <span className="line-clamp-3">{data.title}</span>
+        </div>
+      )}
     </div>
   )
 }

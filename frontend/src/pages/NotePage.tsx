@@ -226,7 +226,7 @@ export function NotePage() {
               <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setLinks(links.filter((item) => item !== link))}>Remove</button>
             </li>
           ))}
-          {links.length === 0 && <li className="text-sm text-muted-foreground">Nothing linked yet.</li>}
+          {links.length === 0 && <li className="text-sm text-muted-foreground">Nothing linked yet. Choose a paper, term, project, or note below so this observation stays attached to the source.</li>}
         </ul>
         <div className="mt-3 flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
           <select value={addKind} onChange={(event) => { setAddKind(event.target.value); setAddId("") }} className="h-9 shrink-0 rounded-md border border-input bg-transparent px-2 text-sm">

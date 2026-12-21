@@ -4,6 +4,9 @@ export type Point = { x: number; y: number }
 export type Point3 = { x: number; y: number; z: number }
 export type Emphasis = "selected" | "near" | "dim" | "idle"
 
+/** Above this many nodes, idle labels are hidden until hover, selection, or Show all labels. */
+export const LABEL_CROWD_LIMIT = 16
+
 export function nodeRadius(size: number) {
   const span = Math.min(1, Math.max(0, (size - 34) / 44))
   return 0.32 + span * 0.42
@@ -24,7 +27,7 @@ export function placeNodes(nodes: GraphNode[], _edges: GraphEdge[], previous: Re
   for (const type of order) {
     const group = groups[type] ?? []
     group.forEach((node, index) => {
-      positions[node.id] = { x: 80 + column * 360, y: 40 + index * 230 }
+      positions[node.id] = { x: 80 + column * 400, y: 40 + index * 280 }
     })
     if (group.length > 0) column += 1
   }
@@ -48,10 +51,10 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
     }
     const hash = hashId(node.id)
     const angle = index * 2.399963 + (hash % 360) / 360
-    const radius = 1.6 + (hash % 80) / 40
+    const radius = 2.4 + (hash % 80) / 28
     positions[node.id] = {
       x: Math.cos(angle) * radius,
-      y: ((hash % 100) / 50 - 1) * 1.2,
+      y: ((hash % 100) / 50 - 1) * 1.8,
       z: Math.sin(angle) * radius,
     }
     mobile.add(node.id)
@@ -59,7 +62,7 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
   if (mobile.size === 0) return positions
   const ids = nodes.map((node) => node.id)
   const force: Record<string, Point3> = {}
-  for (let step = 0; step < 70; step += 1) {
+  for (let step = 0; step < 96; step += 1) {
     for (const id of ids) force[id] = { x: 0, y: 0, z: 0 }
     for (let left = 0; left < ids.length; left += 1) {
       for (let right = left + 1; right < ids.length; right += 1) {
@@ -73,7 +76,7 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
           dx = 0.05
           dist = 0.05
         }
-        const push = 0.85 / (dist * dist)
+        const push = 1.15 / (dist * dist)
         const ux = (dx / dist) * push
         const uy = (dy / dist) * push
         const uz = (dz / dist) * push
@@ -89,7 +92,7 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
       const dy = b.y - a.y
       const dz = b.z - a.z
       const dist = Math.max(0.05, Math.hypot(dx, dy, dz))
-      const pull = (dist - 3.8) * 0.04
+      const pull = (dist - 4.8) * 0.035
       const ux = (dx / dist) * pull
       const uy = (dy / dist) * pull
       const uz = (dz / dist) * pull
@@ -116,8 +119,8 @@ export function placeNodes3d(nodes: GraphNode[], edges: GraphEdge[], previous: R
         const dy = a.y - b.y
         const dz = a.z - b.z
         const dist = Math.hypot(dx, dy, dz) || 0.05
-        if (dist >= 2.8) continue
-        const shift = (2.8 - dist) / 2
+        if (dist >= 3.6) continue
+        const shift = (3.6 - dist) / 2
         const ux = (dx / dist) * shift
         const uy = (dy / dist) * shift
         const uz = (dz / dist) * shift
@@ -151,6 +154,26 @@ function addForce(point: Point3, x: number, y: number, z: number) {
   point.x += x
   point.y += y
   point.z += z
+}
+
+export function labelVisible(
+  nodeId: string,
+  emphasis: Emphasis,
+  hover: string | null,
+  nodeCount: number,
+  showAll: boolean,
+) {
+  if (showAll || hover === nodeId) return true
+  if (emphasis === "selected" || emphasis === "near") return true
+  if (emphasis === "dim") return false
+  return nodeCount <= LABEL_CROWD_LIMIT
+}
+
+export function labelOffset(id: string) {
+  let hash = 2166136261
+  for (let index = 0; index < id.length; index += 1) hash = Math.imul(hash ^ id.charCodeAt(index), 16777619)
+  const lane = (hash >>> 0) % 3
+  return 0.52 + lane * 0.22
 }
 
 export function emphasisFor(nodeId: string, edges: GraphEdge[], selectedNode: string | null, selectedEdge: string | null): Emphasis {
