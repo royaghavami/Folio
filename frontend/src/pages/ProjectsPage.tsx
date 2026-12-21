@@ -50,7 +50,7 @@ export function ProjectsPage() {
         <Button type="submit">Create project</Button>
       </form>
       <div className="mt-10 space-y-8">
-        {projects.length === 0 && <p className="text-sm text-muted-foreground">No projects yet.</p>}
+        {projects.length === 0 && <p className="text-sm text-muted-foreground">No projects yet. Name the question first, then attach the papers that belong to it.</p>}
         {projects.map((project) => (
           <ProjectBlock key={project.id} project={project} resources={resources} onChange={() => void reload()} />
         ))}

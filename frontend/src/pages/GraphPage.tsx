@@ -1,12 +1,12 @@
 import { EntityIndicator } from "@/components/knowledge/EntityIndicator"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useSearchParams } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { GraphCanvas } from "@/components/graph/GraphCanvas"
 import { GraphPanel } from "@/components/graph/GraphPanel"
 import { GraphScene } from "@/components/graph/GraphScene"
 import { api, ApiError } from "@/lib/api"
-import { placeNodes, placeNodes3d, type Point3 } from "@/lib/graph"
+import { LABEL_CROWD_LIMIT, placeNodes, placeNodes3d, type Point3 } from "@/lib/graph"
 import type { Collection, GraphData, Project, TagItem } from "@/types"
 
 const nodeChoices = [
@@ -24,6 +24,7 @@ export function GraphPage() {
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({})
   const [positions3d, setPositions3d] = useState<Record<string, Point3>>({})
   const [view, setView] = useState<"3d" | "2d">("3d")
+  const [showAllLabels, setShowAllLabels] = useState(false)
   const [flyToken, setFlyToken] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -198,15 +199,31 @@ export function GraphPage() {
           <FilterChip key={value} on={relationTypes.includes(value)} label={value} onClick={() => setRelationTypes(toggle(relationTypes, value))} />
         ))}
         {active && <button type="button" className="text-sm text-primary" onClick={clearFilters}>Clear filters</button>}
-        <button type="button" className={view === "3d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("3d")}>Spatial</button>
-        <button type="button" className={view === "2d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("2d")}>Flat</button>
+        <button type="button" aria-pressed={view === "3d"} className={view === "3d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("3d")}>Spatial</button>
+        <button type="button" aria-pressed={view === "2d"} className={view === "2d" ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setView("2d")}>Flat</button>
+        <button type="button" aria-pressed={showAllLabels} className={showAllLabels ? "rounded-full border border-primary/40 bg-primary/20 px-2 py-1 text-xs" : "rounded-full border border-border px-2 py-1 text-xs text-muted-foreground"} onClick={() => setShowAllLabels((current) => !current)}>
+          {showAllLabels ? "Hide extra labels" : "Show all labels"}
+        </button>
         <p className="basis-full text-xs leading-relaxed text-muted-foreground">
-          Paper size is citation count on a log scale. A missing count uses the middle size, not zero. Opacity is publication recency; a missing year stays neutral. Papers are spheres, notes are slabs, terms are diamonds, and projects are cubes. The flat view uses the same shapes in two dimensions.
+          Paper size is citation count on a log scale. A missing count uses the middle size, not zero. Opacity is publication recency; a missing year stays neutral. Papers are spheres, notes are slabs, terms are diamonds, and projects are cubes. The flat view uses the same shapes in two dimensions. Drag the background to orbit, scroll to zoom, and select a node to fly to it. When the graph is crowded, titles stay on the selection and its neighbors; hover a node or choose Show all labels to read the rest.
         </p>
       </div>
       {error && <p className="px-4 py-2 text-sm text-destructive">{error}</p>}
       {loading && <p className="px-4 py-2 text-sm text-muted-foreground">Loading the graph…</p>}
       {data.truncated && <p className="px-4 py-1 text-xs text-muted-foreground">Showing the first 500 records. Focus a node to narrow it.</p>}
+      {!loading && !error && data.nodes.length === 0 && (
+        <div className="border-b border-border px-4 py-3 text-sm text-muted-foreground">
+          <p>The graph is empty until a paper, note, term, or project exists. Relationships appear only after you store them.</p>
+          <p className="mt-2 flex flex-wrap gap-3">
+            <Link to="/library/new" className="text-primary hover:underline">Add a paper</Link>
+            <Link to="/notes/new" className="text-primary hover:underline">Write a note</Link>
+            <Link to="/dictionary/new" className="text-primary hover:underline">Define a term</Link>
+          </p>
+        </div>
+      )}
+      {!loading && data.nodes.length > LABEL_CROWD_LIMIT && !showAllLabels && !selectedNode && !selectedEdge && (
+        <p className="px-4 py-1 text-xs text-muted-foreground">Titles are hidden on this crowded view. Hover a node, select one, or show all labels.</p>
+      )}
       <div className="flex flex-wrap gap-4 border-y border-border px-4 py-2" aria-label="Graph legend">{["resource", "note", "dictionary_entry", "project"].map((type) => <EntityIndicator key={type} type={type} />)}</div>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="min-h-80 min-w-0 flex-1">
@@ -218,6 +235,7 @@ export function GraphPage() {
               selectedNode={selectedNode}
               selectedEdge={selectedEdge}
               flyToken={flyToken}
+              showAllLabels={showAllLabels}
               onSelectNode={(id) => {
                 setSelectedEdge(null)
                 setSelectedNode(id)
@@ -236,6 +254,7 @@ export function GraphPage() {
               positions={positions}
               selectedNode={selectedNode}
               selectedEdge={selectedEdge}
+              showAllLabels={showAllLabels}
               onSelectNode={setSelectedNode}
               onSelectEdge={setSelectedEdge}
               onMove={(id, position) => setPositions((current) => ({ ...current, [id]: position }))}
@@ -266,7 +285,7 @@ export function GraphPage() {
 
 function FilterChip({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={on ? "rounded-full bg-primary/20 px-2 py-1 text-xs" : "rounded-full px-2 py-1 text-xs text-muted-foreground"}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={on ? "rounded-full bg-primary/20 px-2 py-1 text-xs" : "rounded-full px-2 py-1 text-xs text-muted-foreground"}>
       {label}
     </button>
   )

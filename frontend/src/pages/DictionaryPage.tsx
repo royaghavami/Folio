@@ -56,6 +56,7 @@ export function DictionaryPage() {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Search terms, definitions, aliases"
+        aria-label="Search the dictionary"
         className="mt-6 h-11 w-full rounded-md border border-input bg-card/60 px-3 text-sm outline-none focus-visible:border-ring"
         autoFocus
       />
@@ -92,7 +93,10 @@ export function DictionaryPage() {
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       {loading && <p className="mt-8 text-sm text-muted-foreground">Loading terms…</p>}
       {!loading && items.length === 0 && !error && (
-        <p className="mt-8 text-sm text-muted-foreground">No terms yet. A name and a short definition are enough to start.</p>
+        <div className="mt-8 max-w-lg text-sm leading-relaxed text-muted-foreground">
+          <p>No terms yet. A name and a short definition are enough to start. Link the term to the paper that introduced it so the graph can find it later.</p>
+          <p className="mt-3"><Link to="/dictionary/new" className="text-primary hover:underline">Define the first term</Link></p>
+        </div>
       )}
       <ul className="mt-4 divide-y divide-border/70">
         {items.map((item) => (

@@ -46,6 +46,21 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {counts.resources === 0 && (
+        <section aria-label="Get started with Folio" className="mt-8 border-t border-border pt-6">
+          <h2 className="font-serif text-2xl tracking-tight">Start with one research question</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Folio keeps a paper, the note you wrote about it, and the term it introduced in one local library. Add the first paper, then connect the rest.
+          </p>
+          <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+            <li><Link className="text-primary underline-offset-4 hover:underline" to="/library/new">1. Add a paper or PDF</Link></li>
+            <li><Link className="text-primary underline-offset-4 hover:underline" to="/notes/new">2. Write a linked research note</Link></li>
+            <li><Link className="text-primary underline-offset-4 hover:underline" to="/dictionary/new">3. Define an important term</Link></li>
+            <li><Link className="text-primary underline-offset-4 hover:underline" to="/graph">4. Open the knowledge graph</Link></li>
+          </ol>
+        </section>
+      )}
+
       <div className="mt-8 h-1.5 overflow-hidden rounded-full bg-muted">
         <div
           className="h-full bg-primary transition-all"
